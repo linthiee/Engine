@@ -49,6 +49,8 @@ Material::Material(const char* vertexPath, const char* fragmentPath)
 	LoadVertexShader(vertexPath);
 	LoadFragmentShader(fragmentPath);
 	CreateMaterialProgram();
+
+	SetSpriteOpacity(1.0f);
 }
 
 Material::~Material()
@@ -109,6 +111,12 @@ void Material::SetUniform1i(const char* name, int value)
 	glUniform1i(GetUniformLocation(name), value);
 }
 
+void Material::SetUniform1f(const char* name, float value)
+{
+	Bind();
+	glUniform1f(GetUniformLocation(name), value);
+}
+
 int Material::GetUniformLocation(const char* name)
 {
 	std::string sName = name;
@@ -116,6 +124,11 @@ int Material::GetUniformLocation(const char* name)
 	int location = glGetUniformLocation(shaderProgram, sName.c_str());
 
 	return location;
+}
+
+void Material::SetSpriteOpacity(float value)
+{
+	SetUniform1f("u_Alpha", value);
 }
 
 void Material::Bind()

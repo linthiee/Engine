@@ -62,3 +62,8 @@ AABB Entity2D::getAABB() const
 
 	return box;
 }
+
+void Entity2D::setAlfaMaterial(float opacity)
+{
+	material->SetSpriteOpacity(opacity);
+}

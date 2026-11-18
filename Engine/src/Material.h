@@ -26,7 +26,10 @@ public:
 
 	void SetUniformMat4f(const char* name, const glm::mat4x4& matrix);
 	void SetUniform1i(const char* name, int value);
+	void SetUniform1f(const char* name, float value);
 	int GetUniformLocation(const char* name);
+
+	void SetSpriteOpacity(float value);
 
 	void Bind();
 	void Unbind();

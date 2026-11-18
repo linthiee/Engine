@@ -6,9 +6,10 @@ in vec2 v_TexCoord;
 out vec4 FragColor;
 
 uniform sampler2D u_Texture;
+uniform float u_Alpha;
 
 void main()
 {
     vec4 texColor = texture(u_Texture, v_TexCoord);
-    FragColor = texColor * vec4(vColor, 1.0);
+    FragColor = texColor * vec4(vColor, u_Alpha);
 }

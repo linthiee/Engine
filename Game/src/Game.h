@@ -4,6 +4,16 @@
 #include "Square.h"
 #include "Sprite.h"
 
+
+enum class Directions
+{
+	Idle,
+	Up,
+	Down,
+	Left,
+	Right
+};
+
 class Game : public BaseGame
 {
 public:
@@ -21,17 +31,15 @@ private:
 	void UpdateEntities();
 	void DrawEntities();
 	void CheckGameBounds(Sprite* player);
+	bool HasCollidedWithGameBounds(Sprite* player);
 
-	Triangle* triangle;
-	Square* square;
-	Sprite* cow;
-	Sprite* bunny;
+	Sprite* knuckles;
+	Sprite* rock;
 
-	Animation* cowIdleAnim;
+	Animation* knucklesIdleAnim;
+	Animation* knucklesWalkRightAnim;
+	Animation* spinDash;
+	Animation* collision;
 
-	Animation* idleAnim;
-	Animation* walkDownAnim;
-	Animation* walkUpAnim;
-	Animation* walkLeftAnim;
-	Animation* walkRightAnim;
+	Directions pastDirection = Directions::Down;
 };

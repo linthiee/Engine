@@ -29,6 +29,8 @@ public:
 	inline float GetTextureWidth() const { return importer ? static_cast<float>(importer->GetWidth()) : 0.0f; }
 	inline float GetTextureHeight() const { return importer ? static_cast<float>(importer->GetHeight()) : 0.0f; }
 
+	void FlipX(bool flip);
+
 	void InitBuffer();
 	void Draw();
 	void Destroy();

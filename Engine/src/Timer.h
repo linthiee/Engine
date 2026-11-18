@@ -13,4 +13,5 @@ public:
 
 	void Update();
 	float timeBetweenFrames() const;
+	float getDeltaTime() const;
 };

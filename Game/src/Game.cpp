@@ -3,28 +3,27 @@
 #include <cmath>
 #include <iostream>
 
+int direction = 1;
+
+static void SetRockUVs(Sprite& rock);
+
 void Game::Init()
 {
-	Material* shader = new Material("res/Shaders/BasicShader.vertex", "res/Shaders/BasicShader.fragment");
 	Material* texShader = new Material("res/Textures/TextureShader.vertex", "res/Textures/TextureShader.fragment");
 
-    cow = new Sprite(render, "res/Textures/Cow Spritesheet.png");
-    bunny = new Sprite(render, "res/Textures/Bunny Spritesheet.png");
+	knuckles = new Sprite(render, "res/Textures/Knuckles Spritesheet.png");
+	rock = new Sprite(render, "res/Textures/Rock.png");
 
-    cow->setMaterial(texShader);
-    bunny->setMaterial(texShader);
+	knuckles->setMaterial(texShader);
+	rock->setMaterial(texShader);
 
-	triangle = new Triangle(render);
-	square = new Square(render);
-
-	triangle->setMaterial(shader);
-	square->setMaterial(shader);
-
-	bunny->setScale(Vector2(bunny->getScale().x * 2.0f, bunny->getScale().y * 2.0f));
-
-	cow->setPos(Vector2(2.0f, 2.0f));
+	rock->setPos(Vector2(2.0f, 2.0f));
 
 	InitAnimations();
+	SetRockUVs(*rock);
+
+	knuckles->setColliderScale(Vector2(0.15f, 0.15f));
+	rock->setColliderScale(Vector2(0.65f, 0.65f));
 }
 
 void Game::Update()
@@ -36,48 +35,34 @@ void Game::Update()
 
 void Game::Deinit()
 {
-    triangle->Destroy();
-    square->Destroy();
 }
 
 void Game::InitAnimations()
 {
-	float cowTexW = cow->GetTextureWidth();
-	float cowTexH = cow->GetTextureHeight();
+	float knucklesTexW = knuckles->GetTextureWidth();
+	float knucklesTexH = knuckles->GetTextureHeight();
 
-	float cowFrameW = cowTexW / 3.0f;
-	float cowFrameH = cowTexH / 2.0f;
+	float usableW = (knucklesTexW * (569.0f / 646.0f)) - 1.0f;
+	float usableH = (knucklesTexH * (391.0f / 473.0f)) - 1.0f;
 
-	float texW = bunny->GetTextureWidth();
-	float texH = bunny->GetTextureHeight();
+	float knucklesFrameW = 40.75f;
+	float knucklesFrameH = usableH / 9.0f;
 
-	float frameW = texW / 4.0f;
-	float frameH = texH / 4.0f;
-	float duration = 0.8f;
+	float duration = 0.6f;
 
-	cowIdleAnim = new Animation();
-	cowIdleAnim->AddFrame(0.0f, cowFrameH * 1.0f, cowFrameW, cowFrameH, cowTexW, cowTexH, duration, 2);
+	knucklesIdleAnim = new Animation();
+	knucklesIdleAnim->AddFrame(0.0f, knucklesFrameH * 10.0f, knucklesFrameW, knucklesFrameH, knucklesTexW, knucklesTexH, duration, 1);
 
-	idleAnim = new Animation();
-	idleAnim->AddFrame(0.0f, frameH * 3.0f, frameW, frameH, texW, texH, duration, 2);
+	knucklesWalkRightAnim = new Animation();
+	knucklesWalkRightAnim->AddFrame(1.0f, (knucklesFrameH * 9.0f), knucklesFrameW, knucklesFrameH, knucklesTexW, knucklesTexH, duration, 9);
 
-	walkDownAnim = new Animation();
-	walkDownAnim->AddFrame(frameW * 2.0f, frameH * 3.0f, frameW, frameH, texW, texH, duration, 2);
+	spinDash = new Animation();
+	spinDash->AddFrame(0.0f, knucklesFrameH * 7.0f, knucklesFrameW, knucklesFrameH, knucklesTexW, knucklesTexH, duration, 4);
 
-	walkUpAnim = new Animation();
-	walkUpAnim->AddFrame(0.0f, frameH * 2.0f, frameW, frameH, texW, texH, duration, 4);
+	collision = new Animation();
+	collision->AddFrame(knucklesFrameW * 11.0f, knucklesFrameH * 8.0f, knucklesFrameW, knucklesFrameH, knucklesTexW, knucklesTexH, duration, 4);
 
-	walkLeftAnim = new Animation();
-	walkLeftAnim->AddFrame(0.0f, frameH * 1.0f, frameW, frameH, texW, texH, duration, 4);
-
-	walkRightAnim = new Animation();
-	walkRightAnim->AddFrame(0.0f, 0.0f, frameW, frameH, texW, texH, duration, 4);
-
-	bunny->SetAnimation(walkDownAnim);
-	cow->SetAnimation(cowIdleAnim);
-
-	bunny->setColliderScale(Vector2(0.15f, 0.15f));
-	cow->setColliderScale(Vector2(0.15f, 0.15f));
+	knuckles->SetAnimation(knucklesIdleAnim);
 }
 
 void Game::HandlePlayerInput()
@@ -85,74 +70,121 @@ void Game::HandlePlayerInput()
 	if (input->isMouseButtonPressed(MOUSE_BUTTON_LEFT))
 		std::cout << "X: " << input->getMousePos().x << " Y: " << input->getMousePos().y << "\r\r\r";
 
-	std::cout << cow->getPos().x - (cow->GetTextureWidth() / 4.0f) << "\r\r\r";
-
-	Vector2 translation = triangle->getPos();
-	translation.y += 0.01f;
-	triangle->setPos(translation);
-
-	float speed = 0.03f;
+	float speed = 0.003f;
 	Vector2 direction(0.0f, 0.0f);
 
 	if (input->isKeyPressed(KEY_W))
 	{
+		pastDirection = Directions::Up;
 		direction.y += 1.0f;
-		bunny->SetAnimation(walkUpAnim);
+		knuckles->SetAnimation(knucklesIdleAnim);
 	}
 	if (input->isKeyPressed(KEY_S))
 	{
+		pastDirection = Directions::Down;
 		direction.y -= 1.0f;
-		bunny->SetAnimation(walkDownAnim);
+		knuckles->SetAnimation(knucklesIdleAnim);
 	}
 	if (input->isKeyPressed(KEY_D))
 	{
+		knuckles->FlipX(false);
+
+		pastDirection = Directions::Right;
 		direction.x += 1.0f;
-		bunny->SetAnimation(walkRightAnim);
+		knuckles->SetAnimation(knucklesWalkRightAnim);
 	}
 	if (input->isKeyPressed(KEY_A))
 	{
+		knuckles->FlipX(true);
+
+		pastDirection = Directions::Left;
 		direction.x -= 1.0f;
-		bunny->SetAnimation(walkLeftAnim);
+		knuckles->SetAnimation(knucklesWalkRightAnim);
+	}
+
+	if (input->isKeyPressed(KEY_E))
+	{
+		knuckles->SetAnimation(spinDash);
 	}
 
 	if (direction.x != 0.0f || direction.y != 0.0f)
 	{
+		std::cout << direction.x << ", " << direction.y;
+
 		direction = Normalize(direction);
 
-		Vector2 previousPos = bunny->getPos();
-		Vector2 newPos = previousPos;
+		Vector2 previousKnucklesPos = knuckles->getPos();
 
-		newPos.x += direction.x * speed;
-		newPos.y += direction.y * speed;
+		float moveX = direction.x * speed * timer->timeBetweenFrames();
+		float moveY = direction.y * speed * timer->timeBetweenFrames();
 
-		bunny->setPos(newPos);
-		CheckGameBounds(bunny);
+		knuckles->setPos(Vector2(previousKnucklesPos.x + moveX, previousKnucklesPos.y + moveY));
+		CheckGameBounds(knuckles);
 
-		if (collisionManager->CheckAABB(bunny, cow))
+		if (collisionManager->CheckAABB(knuckles, rock))
 		{
-			bunny->setPos(previousPos); 
+			Vector2 previousRockPos = rock->getPos();
+
+			rock->setPos(Vector2(previousRockPos.x + moveX, previousRockPos.y + moveY));
+
+			CheckGameBounds(rock);
+
+			knuckles->SetAnimation(collision);
+
+
+			if (collisionManager->CheckAABB(knuckles, rock))
+			{
+				knuckles->setPos(previousKnucklesPos);
+			}
 		}
 	}
 	else
-		bunny->SetAnimation(idleAnim);
+	{
+		switch (pastDirection)
+		{
+		case Directions::Up:
+			knuckles->SetAnimation(knucklesIdleAnim);
+			break;
+		case Directions::Left:
+			knuckles->SetAnimation(knucklesIdleAnim);
+			break;
+		case Directions::Right:
+			knuckles->SetAnimation(knucklesIdleAnim);
+			break;
+		case Directions::Down:
+		default:
+			knuckles->SetAnimation(knucklesIdleAnim);
+			break;
+		}
+	}
 }
 
 void Game::UpdateEntities()
 {
-	Vector3 rotation = square->getRot();
-	rotation.z += 0.1f;
-	square->setRot(rotation);
-
-	bunny->UpdateAnimation(timer);
-	cow->UpdateAnimation(timer);
+	knuckles->UpdateAnimation(timer);
 }
 
 void Game::DrawEntities()
 {
-	triangle->Draw();
-	square->Draw();
-	cow->Draw();
-	bunny->Draw();
+	knuckles->Draw();
+	rock->Draw();
+}
+
+bool Game::HasCollidedWithGameBounds(Sprite* player)
+{
+	float orthoY = 5.0f;
+	float orthoX = orthoY * (900.0f / 800.0f);
+
+	float halfWidth = std::abs(player->getScale().x) * 0.15f;
+	float halfHeight = std::abs(player->getScale().y) * 0.15f;
+
+	Vector2 pos = player->getPos();
+
+	if (pos.x + halfWidth > orthoX || (pos.x - halfWidth < -orthoX) ||
+		(pos.y + halfHeight > orthoY) || (pos.y - halfHeight < -orthoY))
+		return true;
+
+	return false;
 }
 
 void Game::CheckGameBounds(Sprite* player)
@@ -160,8 +192,8 @@ void Game::CheckGameBounds(Sprite* player)
 	float orthoY = 5.0f;
 	float orthoX = orthoY * (900.0f / 800.0f);
 
-	float halfWidth = player->getScale().x * 0.15f;
-	float halfHeight = player->getScale().y * 0.15f;
+	float halfWidth = std::abs(player->getScale().x) * 0.15f;
+	float halfHeight = std::abs(player->getScale().y) * 0.15f;
 
 	Vector2 pos = player->getPos();
 
@@ -182,16 +214,45 @@ void Game::CheckGameBounds(Sprite* player)
 
 Game::Game()
 {
-	triangle = nullptr;
-    square = nullptr;
-    cow = nullptr;
-    bunny = nullptr;
+	rock = nullptr;
+	knuckles = nullptr;
 }
 
 Game::~Game()
 {
-    triangle->Destroy();
-    square->Destroy();
-    cow->Destroy();
-    bunny->Destroy();
+	rock->Destroy();
+	knuckles->Destroy();
+}
+
+void SetRockUVs(Sprite& rock)
+{
+	float rockTexW = rock.GetTextureWidth();
+	float rockTexH = rock.GetTextureHeight();
+
+	float pixelX = 68.0f;
+	float pixelY = 17.0f;
+	float pixelW = 162.0f - 68.0f;
+	float pixelH = 84.0f - 17.0f;
+
+	float u0 = pixelX / rockTexW;
+	float u1 = (pixelX + pixelW) / rockTexW;
+
+	float v0 = 1.0f - (pixelY / rockTexH);
+	float v1 = 1.0f - ((pixelY + pixelH) / rockTexH);
+
+	Frame frame;
+
+	frame.uvCoords[0].u = u0;
+	frame.uvCoords[0].v = v1;
+
+	frame.uvCoords[1].u = u1;
+	frame.uvCoords[1].v = v1;
+
+	frame.uvCoords[3].u = u1;
+	frame.uvCoords[3].v = v0;
+
+	frame.uvCoords[2].u = u0;
+	frame.uvCoords[2].v = v0;
+
+	rock.SetUVs(frame);
 }

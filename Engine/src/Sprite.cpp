@@ -69,6 +69,16 @@ void Sprite::SetUVs(Frame& frame)
 	renderer->UpdateVBO(vbo, positions.data(), positions.size() * sizeof(float));
 }
 
+void Sprite::FlipX(bool flip)
+{
+	float currentScaleX = std::abs(getScale().x);
+
+	if (flip)
+		setScale(Vector2(-currentScaleX, getScale().y));
+	else
+		setScale(Vector2(currentScaleX, getScale().y));
+}
+
 void Sprite::InitBuffer()
 {
 	renderer->InitBuffers(positions.data(), positions.size() * sizeof(float), indices.data(), indices.size() * sizeof(unsigned int), vao, vbo, ibo);

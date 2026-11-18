@@ -22,3 +22,5 @@ float Timer::timeBetweenFrames() const
 {
 	return deltaTimeMs;
 }
+
+

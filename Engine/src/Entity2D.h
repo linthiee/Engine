@@ -29,5 +29,7 @@ public:
 	void setColliderScale(Vector2 colliderScale);
 	Vector2 getColliderScale() const;
 	AABB getAABB() const;
+
+	void setAlfaMaterial(float opacity);
 };
 
