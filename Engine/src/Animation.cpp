@@ -10,6 +10,9 @@ Animation::~Animation(void) {}
 
 void Animation::Update(Timer& timer)
 {
+	if (_frames.empty())
+		return;
+
 	_previousFrame = _currentFrame;
 
 	_currentTime += timer.timeBetweenFrames();
@@ -39,54 +42,26 @@ void Animation::AddFrame(float frameX, float frameY,
 
 	Frame frame;
 
-	frame.uvCoords[0].u = u0;
-	frame.uvCoords[0].v = v1;
-
-	frame.uvCoords[1].u = u1;
-	frame.uvCoords[1].v = v1;
-
-	frame.uvCoords[3].u = u1;
-	frame.uvCoords[3].v = v0;
-
-	frame.uvCoords[2].u = u0;
-	frame.uvCoords[2].v = v0;
+	Frame frame;
+	frame.uvCoords[0] = { u0, v1 }; // abajo izquierda
+	frame.uvCoords[1] = { u1, v1 }; // abajo derecha
+	frame.uvCoords[2] = { u0, v0 }; // arriba izquierda
+	frame.uvCoords[3] = { u1, v0 }; // arriba derecha
 
 	_frames.push_back(frame);
 }
-void Animation::AddFrame(float frameX, float frameY,
+void Animation::AddFrames(float frameX, float frameY,
 	float frameWidth, float frameHeigth,
 	float textureWidth, float textureHeigth,
 	float durationInSecs,
 	int frameCount)
 {
-	_length = durationInSecs * 1000;
-
-	float frameXIndex = 0;
-
 	for (int i = 0; i < frameCount; i++)
 	{
-		float u0 = (frameX + frameXIndex) / textureWidth;
-		float u1 = ((frameX + frameXIndex)+frameWidth) / textureWidth;
-
-		float v0 = 1.0f - (frameY / textureHeigth);
-		float v1 = 1.0f - ((frameY + frameHeigth) / textureHeigth);
-
-		Frame frame;
-
-		frame.uvCoords[0].u = u0;
-		frame.uvCoords[0].v = v1;
-
-		frame.uvCoords[1].u = u1;
-		frame.uvCoords[1].v = v1;
-
-		frame.uvCoords[3].u = u1;
-		frame.uvCoords[3].v = v0;
-
-		frame.uvCoords[2].u = u0;
-		frame.uvCoords[2].v = v0;
-
-		_frames.push_back(frame);
-		frameXIndex += frameWidth;
+		AddFrame(frameX + (frameWidth * i), frameY,
+			frameWidth, frameHeigth,
+			textureWidth, textureHeigth,
+			durationInSecs);
 	}
 }
 
@@ -97,7 +72,7 @@ std::vector<Frame>& Animation::GetFrames()
 
 bool Animation::HasFrameChanged()
 {
-	return _currentFrame == _previousFrame;
+	return _currentFrame != _previousFrame;
 }
 
 int Animation::CurrentFrame()
