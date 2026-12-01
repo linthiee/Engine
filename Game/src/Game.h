@@ -24,14 +24,14 @@ private:
 
 	Triangle* triangle;
 	Square* square;
-	Sprite* cow;
-	Sprite* bunny;
 
-	Animation* cowIdleAnim;
+	Sprite* knuckles;
+	Sprite* rock;
 
-	Animation* idleAnim;
-	Animation* walkDownAnim;
-	Animation* walkUpAnim;
-	Animation* walkLeftAnim;
-	Animation* walkRightAnim;
+	Animation* idle;
+	Animation* walk;
+	Animation* collide;
+	Animation* spin;
+
+	Animation* rockIdle;
 };

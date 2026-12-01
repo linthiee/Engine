@@ -1,30 +1,29 @@
 #include "Timer.h"
 #include "Game.h"
 #include <iostream>
+bool isColliding = false;
 
 void Game::Init()
 {
 	Material* shader = new Material("res/Shaders/BasicShader.vertex", "res/Shaders/BasicShader.fragment");
 	Material* texShader = new Material("res/Textures/TextureShader.vertex", "res/Textures/TextureShader.fragment");
 
-	cow = new Sprite(render, "res/Textures/Cow Spritesheet.png", 32.0f);
-	bunny = new Sprite(render, "res/Textures/Bunny Spritesheet.png", 32.0f);
+	knuckles = new Sprite(render, "res/Textures/knuckles.png", 32.0f);
+	rock = new Sprite(render, "res/Textures/rock.png", 64.0f);
 
-	cow->setMaterial(texShader);
-	bunny->setMaterial(texShader);
+	rock->setPos(Vector2(2.0f, 2.0f));
+	knuckles->setPos(Vector2(0.0f, 0.0f));
 
-	triangle = new Triangle(render);
-	square = new Square(render);
+	knuckles->setMaterial(texShader);
+	rock->setMaterial(texShader);
 
-	triangle->setMaterial(shader);
-	square->setMaterial(shader);
-
-	cow->setPos(Vector2(2.0f, 2.0f));
-
-	bunny->setCollider(Vector2(0.6f, 0.6f), Vector2(0.0f, -0.1f));
-	cow->setCollider(Vector2(0.5f, 0.2f), Vector2(0.0f, -0.2f));
+	knuckles->setCollider(Vector2(0.6f, 0.6f), Vector2(0.0f, -0.1f));
+	rock->setCollider(Vector2(1.3f, 0.8f), Vector2(0.0f, 0.0f));
 
 	InitAnimations();
+
+	rock->SetAnimation(rockIdle);
+
 }
 
 void Game::Update()
@@ -38,66 +37,39 @@ void Game::Deinit()
 {
 	delete triangle;
 	delete square;
-	delete cow;
-	delete bunny;
-
-	delete cowIdleAnim;
-
-	delete idleAnim;
-	delete walkDownAnim;
-	delete walkUpAnim;
-	delete walkLeftAnim;
-	delete walkRightAnim;
 
 	triangle = nullptr;
 	square = nullptr;
-	cow = nullptr;
-	bunny = nullptr;
-
-	cowIdleAnim = nullptr;
-
-	idleAnim = nullptr;
-	walkDownAnim = nullptr;
-	walkUpAnim = nullptr;
-	walkLeftAnim = nullptr;
-	walkRightAnim = nullptr;
 }
 
 void Game::InitAnimations()
 {
-	float cowTexW = cow->GetTextureWidth();
-	float cowTexH = cow->GetTextureHeight();
+	idle = new Animation();
+	idle->AddFrame(0.0f, 0.0f, 34.0f, 39.9f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
 
-	float cowFrameW = cowTexW / 3.0f;
-	float cowFrameH = cowTexH / 2.0f;
+	walk = new Animation();
+	walk->AddFrame(0.0f, 44.0f, 30.0f, 37.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	walk->AddFrame(36.0f, 46.0f, 31.0f, 37.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	walk->AddFrame(76.0f, 45.0f, 41.0f, 39.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	walk->AddFrame(125.0f, 44.0f, 37.0f, 38.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	walk->AddFrame(175.0f, 43.0f, 27.0f, 38.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	walk->AddFrame(247.0f, 44.0f, 40.0f, 38.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	walk->AddFrame(293.0f, 47.0f, 36.0f, 36.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
 
-	float texW = bunny->GetTextureWidth();
-	float texH = bunny->GetTextureHeight();
+	spin = new Animation();
+	spin->AddFrame(0.0f, 131.0f, 32.0f, 27.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	spin->AddFrame(34.0f, 131.0f, 30.0f, 27.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.5f);
+	spin->AddFrame(66.0f, 131.0f, 30.0f, 27.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.3f);
+	spin->AddFrames(66.0f, 131.0f, 94.0f / 3.0, 27.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.2f, 3);
+	spin->AddFrame(162.0f, 132.0f, 30.0f, 27.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.2f);
 
-	float frameW = texW / 4.0f;
-	float frameH = texH / 4.0f;
-	float duration = 0.8f;
+	collide = new Animation();
+	collide->AddFrame(427.0f, 97.0f, 31.0f, 34.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	collide->AddFrame(466.0f, 96.0f, 26.0f, 35.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f);
+	collide->AddFrames(500.0f, 96.0f, 60.0f / 2.0f, 35.0f, knuckles->GetTextureWidth(), knuckles->GetTextureHeight(), 0.6f, 2);
 
-	cowIdleAnim = new Animation();
-	cowIdleAnim->AddFrames(0.0f, 0.0f, cowFrameW, cowFrameH, cowTexW, cowTexH, duration, 2);
-
-	idleAnim = new Animation();
-	idleAnim->AddFrames(0.0f, 0.0f, frameW, frameH, texW, texH, duration, 2);
-
-	walkDownAnim = new Animation();
-	walkDownAnim->AddFrames(frameW * 2.0f, 0.0f, frameW, frameH, texW, texH, duration, 2);
-
-	walkUpAnim = new Animation();
-	walkUpAnim->AddFrames(frameW * 2.0f, frameH * 1.0f, frameW, frameH, texW, texH, duration, 2);
-
-	walkLeftAnim = new Animation();
-	walkLeftAnim->AddFrames(frameW * 2.0f, frameH * 2.0f, frameW, frameH, texW, texH, duration, 2);
-
-	walkRightAnim = new Animation();
-	walkRightAnim->AddFrames(frameW * 2.0f, frameH * 3.0f, frameW, frameH, texW, texH, duration, 2);
-
-	bunny->SetAnimation(walkDownAnim);
-	cow->SetAnimation(cowIdleAnim);
+	rockIdle = new Animation();
+	rockIdle->AddFrame(78.0f, 20.0f, 81.0f, 57.0f, rock->GetTextureWidth(), rock->GetTextureHeight(), 1000);
 }
 
 void Game::HandlePlayerInput()
@@ -105,79 +77,97 @@ void Game::HandlePlayerInput()
 	if (input->isMouseButtonPressed(MOUSE_BUTTON_LEFT))
 		std::cout << "X: " << input->getMousePos().x << " Y: " << input->getMousePos().y << "\r\r\r";
 
-	Vector2 translation = triangle->getPos();
-	translation.y += 0.01f;
-	triangle->setPos(translation);
-
 	float speed = 0.03f;
 	Vector2 direction(0.0f, 0.0f);
 
 	if (input->isKeyPressed(KEY_W))
-	{
 		direction.y += 1.0f;
-		bunny->SetAnimation(walkUpAnim);
-	}
 	if (input->isKeyPressed(KEY_S))
-	{
 		direction.y -= 1.0f;
-		bunny->SetAnimation(walkDownAnim);
-	}
 	if (input->isKeyPressed(KEY_D))
 	{
 		direction.x += 1.0f;
-		bunny->SetAnimation(walkRightAnim);
+		knuckles->FlipX(false);
 	}
 	if (input->isKeyPressed(KEY_A))
 	{
 		direction.x -= 1.0f;
-		bunny->SetAnimation(walkLeftAnim);
+		knuckles->FlipX(true);
 	}
+
+	bool isSpinning = input->isKeyPressed(KEY_E);
+	bool collided = false;
 
 	if (direction.x != 0.0f || direction.y != 0.0f)
 	{
 		direction = Normalize(direction);
-		Vector2 pos = bunny->getPos();
+		float moveX = direction.x * speed;
+		float moveY = direction.y * speed;
+
+		Vector2 pos = knuckles->getPos();
 
 		float prevX = pos.x;
-		pos.x += direction.x * speed;
-		bunny->setPos(pos);
-		if (collisionManager->CheckAABB(bunny, cow))
+		pos.x += moveX;
+		knuckles->setPos(pos);
+		CheckGameBounds(knuckles);
+		pos = knuckles->getPos();
+
+		if (collisionManager->CheckAABB(knuckles, rock))
 		{
-			pos.x = prevX;
-			bunny->setPos(pos);
+			collided = true;
+
+			Vector2 rockPos = rock->getPos();
+			rock->setPos(Vector2(rockPos.x + moveX, rockPos.y));
+			CheckGameBounds(rock);
+
+			if (collisionManager->CheckAABB(knuckles, rock))
+			{
+				pos.x = prevX;
+				knuckles->setPos(pos);
+			}
 		}
 
 		float prevY = pos.y;
-		pos.y += direction.y * speed;
-		bunny->setPos(pos);
-		if (collisionManager->CheckAABB(bunny, cow))
-		{
-			pos.y = prevY;
-			bunny->setPos(pos);
-		}
+		pos.y += moveY;
+		knuckles->setPos(pos);
+		CheckGameBounds(knuckles);
+		pos = knuckles->getPos();
 
-		CheckGameBounds(bunny);
+		if (collisionManager->CheckAABB(knuckles, rock))
+		{
+			collided = true;
+
+			Vector2 rockPos = rock->getPos();
+			rock->setPos(Vector2(rockPos.x, rockPos.y + moveY));
+			CheckGameBounds(rock);
+
+			if (collisionManager->CheckAABB(knuckles, rock))
+			{
+				pos.y = prevY;
+				knuckles->setPos(pos);
+			}
+		}
 	}
+
+	if (isSpinning)
+		knuckles->SetAnimation(spin);
+	else if (collided)
+		knuckles->SetAnimation(collide);
+	else if (direction.x != 0.0f || direction.y != 0.0f)
+		knuckles->SetAnimation(walk);
 	else
-		bunny->SetAnimation(idleAnim);
+		knuckles->SetAnimation(idle);
 }
 
 void Game::UpdateEntities()
 {
-	Vector3 rotation = square->getRot();
-	rotation.z += 0.1f;
-	square->setRot(rotation);
-
-	bunny->UpdateAnimation(timer);
-	cow->UpdateAnimation(timer);
+	knuckles->UpdateAnimation(timer);
 }
 
 void Game::DrawEntities()
 {
-	triangle->Draw();
-	square->Draw();
-	cow->Draw();
-	bunny->Draw();
+	knuckles->Draw();
+	rock->Draw();
 }
 
 void Game::CheckGameBounds(Sprite* player)
@@ -208,10 +198,7 @@ void Game::CheckGameBounds(Sprite* player)
 
 Game::Game()
 {
-	triangle = nullptr;
-	square = nullptr;
-	cow = nullptr;
-	bunny = nullptr;
+
 }
 
 Game::~Game() {}
