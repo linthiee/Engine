@@ -8,11 +8,11 @@ void Game::Init()
 	Material* shader = new Material("res/Shaders/BasicShader.vertex", "res/Shaders/BasicShader.fragment");
 	Material* texShader = new Material("res/Textures/TextureShader.vertex", "res/Textures/TextureShader.fragment");
 
-    cow = new Sprite(render, "res/Textures/Cow Spritesheet.png");
-    bunny = new Sprite(render, "res/Textures/Bunny Spritesheet.png");
+	cow = new Sprite(render, "res/Textures/Cow Spritesheet.png");
+	bunny = new Sprite(render, "res/Textures/Bunny Spritesheet.png");
 
-    cow->setMaterial(texShader);
-    bunny->setMaterial(texShader);
+	cow->setMaterial(texShader);
+	bunny->setMaterial(texShader);
 
 	triangle = new Triangle(render);
 	square = new Square(render);
@@ -36,8 +36,10 @@ void Game::Update()
 
 void Game::Deinit()
 {
-    triangle->Destroy();
-    square->Destroy();
+	delete triangle;
+	delete square;
+	delete cow;
+	delete bunny;
 }
 
 void Game::InitAnimations()
@@ -56,22 +58,22 @@ void Game::InitAnimations()
 	float duration = 0.8f;
 
 	cowIdleAnim = new Animation();
-	cowIdleAnim->AddFrame(0.0f, cowFrameH * 1.0f, cowFrameW, cowFrameH, cowTexW, cowTexH, duration, 2);
+	cowIdleAnim->AddFrame(0.0f, 0.0f, cowFrameW, cowFrameH, cowTexW, cowTexH, duration, 2);
 
 	idleAnim = new Animation();
-	idleAnim->AddFrame(0.0f, frameH * 3.0f, frameW, frameH, texW, texH, duration, 2);
+	idleAnim->AddFrame(0.0f, 0.0f, frameW, frameH, texW, texH, duration, 2);
 
 	walkDownAnim = new Animation();
-	walkDownAnim->AddFrame(frameW * 2.0f, frameH * 3.0f, frameW, frameH, texW, texH, duration, 2);
+	walkDownAnim->AddFrame(frameW * 2.0f, 0.0f, frameW, frameH, texW, texH, duration, 2);
 
 	walkUpAnim = new Animation();
-	walkUpAnim->AddFrame(0.0f, frameH * 2.0f, frameW, frameH, texW, texH, duration, 4);
+	walkUpAnim->AddFrame(frameW * 2.0f, frameH * 1.0f, frameW, frameH, texW, texH, duration, 2);
 
 	walkLeftAnim = new Animation();
-	walkLeftAnim->AddFrame(0.0f, frameH * 1.0f, frameW, frameH, texW, texH, duration, 4);
+	walkLeftAnim->AddFrame(frameW * 2.0f, frameH * 2.0f, frameW, frameH, texW, texH, duration, 2);
 
 	walkRightAnim = new Animation();
-	walkRightAnim->AddFrame(0.0f, 0.0f, frameW, frameH, texW, texH, duration, 4);
+	walkRightAnim->AddFrame(frameW * 2.0f, frameH * 3.0f, frameW, frameH, texW, texH, duration, 2);
 
 	bunny->SetAnimation(walkDownAnim);
 	cow->SetAnimation(cowIdleAnim);
@@ -130,7 +132,7 @@ void Game::HandlePlayerInput()
 
 		if (collisionManager->CheckAABB(bunny, cow))
 		{
-			bunny->setPos(previousPos); 
+			bunny->setPos(previousPos);
 		}
 	}
 	else
@@ -183,15 +185,15 @@ void Game::CheckGameBounds(Sprite* player)
 Game::Game()
 {
 	triangle = nullptr;
-    square = nullptr;
-    cow = nullptr;
-    bunny = nullptr;
+	square = nullptr;
+	cow = nullptr;
+	bunny = nullptr;
 }
 
 Game::~Game()
 {
-    triangle->Destroy();
-    square->Destroy();
-    cow->Destroy();
-    bunny->Destroy();
+	triangle->Destroy();
+	square->Destroy();
+	cow->Destroy();
+	bunny->Destroy();
 }
