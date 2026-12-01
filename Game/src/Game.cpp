@@ -51,18 +51,16 @@ void Game::InitAnimations()
 	float duration = 0.6f;
 
 	knucklesIdleAnim = new Animation();
-	knucklesIdleAnim->AddFrame(0.0f, knucklesFrameH * 10.0f, knucklesFrameW, knucklesFrameH, knucklesTexW, knucklesTexH, duration, 1);
+	knucklesIdleAnim->AddFrame(1.0f, 0.0f, 33.0f, 39.0f, knucklesTexW, knucklesTexH, duration, 1);
 
 	knucklesWalkRightAnim = new Animation();
-	knucklesWalkRightAnim->AddFrame(1.0f, (knucklesFrameH * 9.0f), knucklesFrameW, knucklesFrameH, knucklesTexW, knucklesTexH, duration, 9);
+	knucklesWalkRightAnim->AddFrame(0.0f, 44.0f, 335.0f / 8.0f, 40.0f, knucklesTexW, knucklesTexH, duration, 8);
 
 	spinDash = new Animation();
-	spinDash->AddFrame(0.0f, knucklesFrameH * 7.0f, knucklesFrameW, knucklesFrameH, knucklesTexW, knucklesTexH, duration, 4);
+	spinDash->AddFrame(0.0f, 131.0f, (161.0f / 5.0f), 28.0f, knucklesTexW, knucklesTexH, duration, 5);
 
 	collision = new Animation();
-	collision->AddFrame(knucklesFrameW * 11.0f, knucklesFrameH * 8.0f, knucklesFrameW, knucklesFrameH, knucklesTexW, knucklesTexH, duration, 4);
-
-	knuckles->SetAnimation(knucklesIdleAnim);
+	collision->AddFrame(427.0f, 96.0f, 135.0f / 4.0f, 35.0f, knucklesTexW, knucklesTexH, duration, 4);
 }
 
 void Game::HandlePlayerInput()
