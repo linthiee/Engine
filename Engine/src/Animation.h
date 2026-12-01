@@ -17,7 +17,7 @@ public:
 		float textureWidth, float textureHeigth,
 		float durationInSecs);
 
-	void AddFrame(float frameX, float frameY,
+	void AddFrames(float frameX, float frameY,
 		float frameWidth, float frameHeigth,
 		float textureWidth, float textureHeigth,
 		float durationInSecs,
@@ -31,8 +31,8 @@ public:
 
 private:
 
-	float _previousFrame;
-	float _currentFrame;
+	int _previousFrame;
+	int _currentFrame;
 
 	float _currentTime;
 	float _length;
