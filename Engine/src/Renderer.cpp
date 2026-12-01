@@ -1,18 +1,52 @@
 #include "GL/glew.h"
 #include "Renderer.h"
-#include <GLFW/glfw3.h>
-#include <iostream>
-#include "Entity2D.h"
 
 Renderer::Renderer()
 {
 	
 }
 
+Vector2 Renderer::WorldToScreen(Vector2 worldPos) const
+{
+	glm::vec4 clipSpace = projection * view * glm::vec4(worldPos.x, worldPos.y, 0.0f, 1.0f);
+	glm::vec3 ndc = glm::vec3(clipSpace) / clipSpace.w;
+
+	float screenX = (ndc.x + 1.0f) * 0.5f * static_cast<float>(screenWidth);
+	float screenY = (1.0f - ndc.y) * 0.5f * static_cast<float>(screenHeight);
+
+	return Vector2(screenX, screenY);
+}
+
+Vector2 Renderer::ScreenToWorld(Vector2 screenPos) const
+{
+	float ndcX = (2.0f * screenPos.x) / static_cast<float>(screenWidth) - 1.0f;
+	float ndcY = 1.0f - (2.0f * screenPos.y) / static_cast<float>(screenHeight);
+
+	glm::mat4 invVP = glm::inverse(projection * view);
+	glm::vec4 worldPos = invVP * glm::vec4(ndcX, ndcY, 0.0f, 1.0f);
+
+	if (worldPos.w != 0.0f)
+		worldPos /= worldPos.w;
+
+	return Vector2(worldPos.x, worldPos.y);
+}
+
+int Renderer::GetWidth() const
+{
+	return screenWidth;
+}
+
+int Renderer::GetHeight() const
+{
+	return screenHeight;
+}
+
 void Renderer::Init(const int width, const int height)
 {
+	screenWidth = width;
+	screenHeight = height;
 	float orthoSize = 5.0f;
-	aspectRatio = static_cast<float>(width) / static_cast<float>(height);
+	aspectRatio = static_cast<float>(screenWidth) / static_cast<float>(screenHeight);
 
 	projection = glm::ortho(-orthoSize * aspectRatio, orthoSize * aspectRatio, -orthoSize, orthoSize, 0.1f, 100.0f);
 	view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));

@@ -6,12 +6,9 @@ Entity2D::Entity2D(Renderer* renderer) : Entity(renderer)
 	material = nullptr;
 }
 
-Entity2D::Entity2D(Renderer* renderer, Vector2 pos, Vector3 rot, Vector2 scale) : Entity(renderer)
+Entity2D::Entity2D(Renderer* renderer, Vector2 pos, Vector3 rot, Vector2 scale) : Entity(renderer, pos, rot, scale)
 {
-	this->renderer = renderer;
-	pos = { 0.0f, 0.0f };
-	rot = { 0.0f, 0.0f, 0.0f };
-	scale = { 1.0f, 1.0f };
+	material = nullptr;
 }
 
 Entity2D::~Entity2D()
@@ -39,26 +36,25 @@ Material* Entity2D::getMaterial() const
 	return material;
 }
 
-void Entity2D::setColliderScale(Vector2 colliderScale)
+void Entity2D::setCollider(Vector2 size, Vector2 offset)
 {
-	this->colliderScale = colliderScale;
-}
-
-Vector2 Entity2D::getColliderScale() const
-{
-	 return colliderScale; 
+	colliderSize = size;
+	colliderOffset = offset;
 }
 
 AABB Entity2D::getAABB() const
 {
-	float halfWidth = scale.x * colliderScale.x;
-	float halfHeight = scale.y * colliderScale.y;
+	float halfWidth = (colliderSize.x > 0.0f ? colliderSize.x : std::abs(scale.x)) * 0.5f;
+	float halfHeight = (colliderSize.y > 0.0f ? colliderSize.y : std::abs(scale.y)) * 0.5f;
+
+	float centerX = pos.x + colliderOffset.x;
+	float centerY = pos.y + colliderOffset.y;
 
 	AABB box;
-	box.minX = pos.x - halfWidth;
-	box.maxX = pos.x + halfWidth;
-	box.minY = pos.y - halfHeight;
-	box.maxY = pos.y + halfHeight;
+	box.minX = centerX - halfWidth;
+	box.maxX = centerX + halfWidth;
+	box.minY = centerY - halfHeight;
+	box.maxY = centerY + halfHeight;
 
 	return box;
 }

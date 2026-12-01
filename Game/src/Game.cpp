@@ -1,6 +1,5 @@
 #include "Timer.h"
 #include "Game.h"
-#include <cmath>
 #include <iostream>
 
 void Game::Init()
@@ -8,8 +7,8 @@ void Game::Init()
 	Material* shader = new Material("res/Shaders/BasicShader.vertex", "res/Shaders/BasicShader.fragment");
 	Material* texShader = new Material("res/Textures/TextureShader.vertex", "res/Textures/TextureShader.fragment");
 
-	cow = new Sprite(render, "res/Textures/Cow Spritesheet.png");
-	bunny = new Sprite(render, "res/Textures/Bunny Spritesheet.png");
+	cow = new Sprite(render, "res/Textures/Cow Spritesheet.png", 32.0f);
+	bunny = new Sprite(render, "res/Textures/Bunny Spritesheet.png", 32.0f);
 
 	cow->setMaterial(texShader);
 	bunny->setMaterial(texShader);
@@ -20,9 +19,10 @@ void Game::Init()
 	triangle->setMaterial(shader);
 	square->setMaterial(shader);
 
-	bunny->setScale(Vector2(bunny->getScale().x * 2.0f, bunny->getScale().y * 2.0f));
-
 	cow->setPos(Vector2(2.0f, 2.0f));
+
+	bunny->setCollider(Vector2(0.6f, 0.6f), Vector2(0.0f, -0.1f));
+	cow->setCollider(Vector2(0.5f, 0.2f), Vector2(0.0f, -0.2f));
 
 	InitAnimations();
 }
@@ -40,6 +40,27 @@ void Game::Deinit()
 	delete square;
 	delete cow;
 	delete bunny;
+
+	delete cowIdleAnim;
+
+	delete idleAnim;
+	delete walkDownAnim;
+	delete walkUpAnim;
+	delete walkLeftAnim;
+	delete walkRightAnim;
+
+	triangle = nullptr;
+	square = nullptr;
+	cow = nullptr;
+	bunny = nullptr;
+
+	cowIdleAnim = nullptr;
+
+	idleAnim = nullptr;
+	walkDownAnim = nullptr;
+	walkUpAnim = nullptr;
+	walkLeftAnim = nullptr;
+	walkRightAnim = nullptr;
 }
 
 void Game::InitAnimations()
@@ -77,17 +98,12 @@ void Game::InitAnimations()
 
 	bunny->SetAnimation(walkDownAnim);
 	cow->SetAnimation(cowIdleAnim);
-
-	bunny->setColliderScale(Vector2(0.15f, 0.15f));
-	cow->setColliderScale(Vector2(0.15f, 0.15f));
 }
 
 void Game::HandlePlayerInput()
 {
 	if (input->isMouseButtonPressed(MOUSE_BUTTON_LEFT))
 		std::cout << "X: " << input->getMousePos().x << " Y: " << input->getMousePos().y << "\r\r\r";
-
-	std::cout << cow->getPos().x - (cow->GetTextureWidth() / 4.0f) << "\r\r\r";
 
 	Vector2 translation = triangle->getPos();
 	translation.y += 0.01f;
@@ -120,20 +136,27 @@ void Game::HandlePlayerInput()
 	if (direction.x != 0.0f || direction.y != 0.0f)
 	{
 		direction = Normalize(direction);
+		Vector2 pos = bunny->getPos();
 
-		Vector2 previousPos = bunny->getPos();
-		Vector2 newPos = previousPos;
-
-		newPos.x += direction.x * speed;
-		newPos.y += direction.y * speed;
-
-		bunny->setPos(newPos);
-		CheckGameBounds(bunny);
-
+		float prevX = pos.x;
+		pos.x += direction.x * speed;
+		bunny->setPos(pos);
 		if (collisionManager->CheckAABB(bunny, cow))
 		{
-			bunny->setPos(previousPos);
+			pos.x = prevX;
+			bunny->setPos(pos);
 		}
+
+		float prevY = pos.y;
+		pos.y += direction.y * speed;
+		bunny->setPos(pos);
+		if (collisionManager->CheckAABB(bunny, cow))
+		{
+			pos.y = prevY;
+			bunny->setPos(pos);
+		}
+
+		CheckGameBounds(bunny);
 	}
 	else
 		bunny->SetAnimation(idleAnim);
@@ -159,25 +182,26 @@ void Game::DrawEntities()
 
 void Game::CheckGameBounds(Sprite* player)
 {
-	float orthoY = 5.0f;
-	float orthoX = orthoY * (900.0f / 800.0f);
+	Vector2 topLeft = render->ScreenToWorld(Vector2(0.0f, 0.0f));
+	Vector2 bottomRight = render->ScreenToWorld(Vector2(
+		static_cast<float>(render->GetWidth()),
+		static_cast<float>(render->GetHeight())
+	));
 
-	float halfWidth = player->getScale().x * 0.15f;
-	float halfHeight = player->getScale().y * 0.15f;
-
+	AABB box = player->getAABB();
 	Vector2 pos = player->getPos();
 
-	//derecha e izquierda
-	if (pos.x + halfWidth > orthoX)
-		pos.x = orthoX - halfWidth;
-	else if (pos.x - halfWidth < -orthoX)
-		pos.x = -orthoX + halfWidth;
+	// Izquierda y derecha
+	if (box.minX < topLeft.x)
+		pos.x += (topLeft.x - box.minX);
+	else if (box.maxX > bottomRight.x)
+		pos.x -= (box.maxX - bottomRight.x);
 
-	//arriba y abajo
-	if (pos.y + halfHeight > orthoY)
-		pos.y = orthoY - halfHeight;
-	else if (pos.y - halfHeight < -orthoY)
-		pos.y = -orthoY + halfHeight;
+	// Abajo y arriba
+	if (box.minY < bottomRight.y)
+		pos.y += (bottomRight.y - box.minY);
+	else if (box.maxY > topLeft.y)
+		pos.y -= (box.maxY - topLeft.y);
 
 	player->setPos(pos);
 }
@@ -190,10 +214,4 @@ Game::Game()
 	bunny = nullptr;
 }
 
-Game::~Game()
-{
-	triangle->Destroy();
-	square->Destroy();
-	cow->Destroy();
-	bunny->Destroy();
-}
+Game::~Game() {}

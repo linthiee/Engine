@@ -18,8 +18,10 @@ private:
 	TextureImporter* importer;
 	Animation* animation;
 
+	float pixelsPerUnit;
+
 public:
-	Sprite(Renderer* renderer, const char* texturePath);
+	Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit);
 	virtual ~Sprite();
 
 	void SetAnimation(Animation* animation);
@@ -28,6 +30,8 @@ public:
 
 	inline float GetTextureWidth() const { return importer ? static_cast<float>(importer->GetWidth()) : 0.0f; }
 	inline float GetTextureHeight() const { return importer ? static_cast<float>(importer->GetHeight()) : 0.0f; }
+
+	void SetPixelsPerUnit(float ppu) { pixelsPerUnit = ppu; }
 
 	void InitBuffer();
 	void Draw();

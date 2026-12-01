@@ -41,6 +41,9 @@ void Animation::AddFrame(float frameX, float frameY,
 	float v1 = 1.0f - ((frameY + frameHeigth) / textureHeigth);
 
 	Frame frame;
+	frame.width = frameWidth;
+	frame.height = frameHeigth;
+
 	frame.uvCoords[0] = { u0, v1 }; // abajo izquierda
 	frame.uvCoords[1] = { u1, v1 }; // abajo derecha
 	frame.uvCoords[2] = { u0, v0 }; // arriba izquierda

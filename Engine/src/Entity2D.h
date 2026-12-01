@@ -14,7 +14,8 @@ class BASEGAME_API Entity2D : public Entity
 protected:
 	Material* material;
 
-	Vector2 colliderScale = { 0.5f, 0.5f };
+	Vector2 colliderSize = { 0.0f, 0.0f };
+	Vector2 colliderOffset = { 0.0f, 0.0f };
 
 public:
 	Entity2D(Renderer* renderer);
@@ -26,8 +27,7 @@ public:
 	void setMaterial(Material* material);
 	Material* getMaterial() const;
 
-	void setColliderScale(Vector2 colliderScale);
-	Vector2 getColliderScale() const;
+	void setCollider(Vector2 size, Vector2 offset);
 	AABB getAABB() const;
 };
 

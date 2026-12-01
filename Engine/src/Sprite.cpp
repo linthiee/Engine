@@ -1,9 +1,14 @@
 #include "Sprite.h"
 
-Sprite::Sprite(Renderer* renderer, const char* texturePath) : Entity2D(renderer)
+Sprite::Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit) : Entity2D(renderer), pixelsPerUnit(pixelsPerUnit)
 {
 	importer = new TextureImporter(texturePath);
 	animation = nullptr;
+
+	if (importer->GetWidth() > 0 && importer->GetHeight() > 0)
+	{
+		setScale(Vector2(importer->GetWidth() / pixelsPerUnit,importer->GetHeight() / pixelsPerUnit));
+	}
 
 	positions =
 	{
@@ -69,6 +74,11 @@ void Sprite::SetUVs(Frame& frame)
 	//arriba izquierda
 	positions[26] = frame.uvCoords[2].u;
 	positions[27] = frame.uvCoords[2].v;
+
+	if (frame.width > 0.0f && frame.height > 0.0f)
+	{
+		setScale(Vector2(frame.width / pixelsPerUnit,frame.height / pixelsPerUnit));
+	}
 
 	renderer->UpdateVBO(vbo, positions.data(), positions.size() * sizeof(float));
 }

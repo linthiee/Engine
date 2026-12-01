@@ -1,28 +1,38 @@
 #pragma once
+#include "Export.h"
+
 #include "Window.h"
 #include "Material.h"
+#include "Vector2.h"
 
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
-class Renderer
+class BASEGAME_API Renderer
 {
 private:
 	glm::mat4x4 projection;
 	glm::mat4x4 view;
 
+	int screenWidth;
+	int screenHeight;
 	float aspectRatio;
 
 public:
 	Renderer();
-	
+
+	Vector2 WorldToScreen(Vector2 worldPos) const;
+	Vector2 ScreenToWorld(Vector2 screenPos) const;
+
+	int GetWidth() const;
+	int GetHeight() const;
+
 	void Init(const int width, const int height);
 	void Render();
 	void Draw(int indices);
 
 	void UpdateVBO(unsigned int vbo, const float* positions, int posSizeInBytes);
 
-	//void InitSpriteBuffers(const float* positions, int posSizeInBytes, const unsigned int* indices, int indicesSizeInBytes, unsigned int& vao, unsigned int& vbo, unsigned int& ibo);
 	void InitBuffers(const float* positions, int posSizeInBytes, const unsigned int* indices, int indicesSizeInBytes, unsigned int& vao, unsigned int& vbo, unsigned int& ibo);
 	void BindVAO(unsigned int vao);
 	void DeleteBuffers(unsigned int& vao, unsigned int& vbo, unsigned int& ibo);
