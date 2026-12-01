@@ -14,7 +14,7 @@ void Animation::Update(Timer& timer)
 
 	_currentTime += timer.timeBetweenFrames();
 
-	while (_currentTime > _length)
+	while (_currentTime >= _length)
 	{
 		_currentTime -= _length;
 	}
@@ -30,19 +30,26 @@ void Animation::AddFrame(float frameX, float frameY,
 	float durationInSecs)
 {
 	_length = durationInSecs * 1000;
+
+	float u0 = (frameX) / textureWidth;
+	float u1 = ((frameX) + frameWidth) / textureWidth;
+
+	float v0 = 1.0f - (frameY / textureHeigth);
+	float v1 = 1.0f - ((frameY + frameHeigth) / textureHeigth);
+
 	Frame frame;
 
-	frame.uvCoords[0].u = (frameX / textureWidth);
-	frame.uvCoords[0].v = (frameY / textureHeigth);
+	frame.uvCoords[0].u = u0;
+	frame.uvCoords[0].v = v1;
 
-	frame.uvCoords[1].u = ((frameX + frameWidth) / textureWidth);
-	frame.uvCoords[1].v = (frameY / textureHeigth);
+	frame.uvCoords[1].u = u1;
+	frame.uvCoords[1].v = v1;
 
-	frame.uvCoords[2].u = (frameX / textureWidth);
-	frame.uvCoords[2].v = ((frameY + frameHeigth) / textureHeigth);
+	frame.uvCoords[3].u = u1;
+	frame.uvCoords[3].v = v0;
 
-	frame.uvCoords[3].u = ((frameX + frameWidth) / textureWidth);
-	frame.uvCoords[3].v = ((frameY + frameHeigth) / textureHeigth);
+	frame.uvCoords[2].u = u0;
+	frame.uvCoords[2].v = v0;
 
 	_frames.push_back(frame);
 }
@@ -58,19 +65,25 @@ void Animation::AddFrame(float frameX, float frameY,
 
 	for (int i = 0; i < frameCount; i++)
 	{
+		float u0 = (frameX + frameXIndex) / textureWidth;
+		float u1 = ((frameX + frameXIndex)+frameWidth) / textureWidth;
+
+		float v0 = 1.0f - (frameY / textureHeigth);
+		float v1 = 1.0f - ((frameY + frameHeigth) / textureHeigth);
+
 		Frame frame;
 
-		frame.uvCoords[0].u = ((frameX + frameXIndex) / textureWidth);
-		frame.uvCoords[0].v = (frameY / textureHeigth);
+		frame.uvCoords[0].u = u0;
+		frame.uvCoords[0].v = v1;
 
-		frame.uvCoords[1].u = (((frameX + frameXIndex) + frameWidth) / textureWidth);
-		frame.uvCoords[1].v = (frameY / textureHeigth);
+		frame.uvCoords[1].u = u1;
+		frame.uvCoords[1].v = v1;
 
-		frame.uvCoords[2].u = ((frameX + frameXIndex) / textureWidth);
-		frame.uvCoords[2].v = ((frameY + frameHeigth) / textureHeigth);
+		frame.uvCoords[3].u = u1;
+		frame.uvCoords[3].v = v0;
 
-		frame.uvCoords[3].u = (((frameX + frameXIndex) + frameWidth) / textureWidth);
-		frame.uvCoords[3].v = ((frameY + frameHeigth) / textureHeigth);
+		frame.uvCoords[2].u = u0;
+		frame.uvCoords[2].v = v0;
 
 		_frames.push_back(frame);
 		frameXIndex += frameWidth;
