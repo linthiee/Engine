@@ -7,7 +7,7 @@ Sprite::Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit)
 
 	if (importer->GetWidth() > 0 && importer->GetHeight() > 0)
 	{
-		setScale(Vector2(importer->GetWidth() / pixelsPerUnit,importer->GetHeight() / pixelsPerUnit));
+		setScale(Vector2(importer->GetWidth() / pixelsPerUnit, importer->GetHeight() / pixelsPerUnit));
 	}
 
 	positions =
@@ -77,10 +77,19 @@ void Sprite::SetUVs(Frame& frame)
 
 	if (frame.width > 0.0f && frame.height > 0.0f)
 	{
-		setScale(Vector2(frame.width / pixelsPerUnit,frame.height / pixelsPerUnit));
+		float width = frame.width / pixelsPerUnit;
+		float height = frame.height / pixelsPerUnit;
+		setScale(Vector2(isFlippedX ? -width : width, height));
 	}
 
 	renderer->UpdateVBO(vbo, positions.data(), positions.size() * sizeof(float));
+}
+
+void Sprite::FlipX(bool flip)
+{
+	isFlippedX = flip;
+	float absX = std::abs(scale.x);
+	setScale(Vector2(isFlippedX ? -absX : absX, scale.y));
 }
 
 void Sprite::InitBuffer()

@@ -19,6 +19,7 @@ private:
 	Animation* animation;
 
 	float pixelsPerUnit;
+	bool isFlippedX = false;
 
 public:
 	Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit);
@@ -32,6 +33,7 @@ public:
 	inline float GetTextureHeight() const { return importer ? static_cast<float>(importer->GetHeight()) : 0.0f; }
 
 	void SetPixelsPerUnit(float ppu) { pixelsPerUnit = ppu; }
+	void FlipX(bool flip);
 
 	void InitBuffer();
 	void Draw();
