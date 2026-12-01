@@ -44,6 +44,10 @@ void Sprite::UpdateAnimation(Timer* timer)
 		return;
 
 	animation->Update(*timer);
+
+	if (!animation->HasFrameChanged())
+		return;
+
 	int currentFrame = animation->CurrentFrame();
 	SetUVs(animation->GetFrames()[currentFrame]);
 }

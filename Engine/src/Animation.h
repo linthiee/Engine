@@ -27,8 +27,15 @@ public:
 
 	std::vector<Frame>& GetFrames();
 
+	bool HasFrameChanged();
+
 private:
-	float _currentFrame, _currentTime;
+
+	float _previousFrame;
+	float _currentFrame;
+
+	float _currentTime;
 	float _length;
+
 	std::vector<Frame> _frames;
 };
