@@ -79,22 +79,22 @@ void Game::InitAnimations()
 	float duration = 0.8f;
 
 	cowIdleAnim = new Animation();
-	cowIdleAnim->AddFrames(0.0f, 0.0f, cowFrameW, cowFrameH, cowTexW, cowTexH, duration, 2);
+	cowIdleAnim->AddFrames({ 0.0f, 0.0f }, { cowFrameW, cowFrameH }, cowTexW, cowTexH, duration, 2);
 
 	idleAnim = new Animation();
-	idleAnim->AddFrames(0.0f, 0.0f, frameW, frameH, texW, texH, duration, 2);
+	idleAnim->AddFrames({ 0.0f, 0.0f }, { frameW, frameH }, texW, texH, duration, 2);
 
 	walkDownAnim = new Animation();
-	walkDownAnim->AddFrames(frameW * 2.0f, 0.0f, frameW, frameH, texW, texH, duration, 2);
+	walkDownAnim->AddFrames({ frameW * 2.0f, 0.0f }, { frameW, frameH }, texW, texH, duration, 2);
 
 	walkUpAnim = new Animation();
-	walkUpAnim->AddFrames(frameW * 2.0f, frameH * 1.0f, frameW, frameH, texW, texH, duration, 2);
+	walkUpAnim->AddFrames({ frameW * 2.0f, frameH * 1.0f }, { frameW, frameH }, texW, texH, duration, 2);
 
 	walkLeftAnim = new Animation();
-	walkLeftAnim->AddFrames(frameW * 2.0f, frameH * 2.0f, frameW, frameH, texW, texH, duration, 2);
+	walkLeftAnim->AddFrames({ frameW * 2.0f, frameH * 2.0f }, { frameW, frameH }, texW, texH, duration, 2);
 
 	walkRightAnim = new Animation();
-	walkRightAnim->AddFrames(frameW * 2.0f, frameH * 3.0f, frameW, frameH, texW, texH, duration, 2);
+	walkRightAnim->AddFrames({ frameW * 2.0f, frameH * 3.0f }, { frameW, frameH }, texW, texH, duration, 2);
 
 	bunny->SetAnimation(walkDownAnim);
 	cow->SetAnimation(cowIdleAnim);
@@ -183,10 +183,7 @@ void Game::DrawEntities()
 void Game::CheckGameBounds(Sprite* player)
 {
 	Vector2 topLeft = render->ScreenToWorld(Vector2(0.0f, 0.0f));
-	Vector2 bottomRight = render->ScreenToWorld(Vector2(
-		static_cast<float>(render->GetWidth()),
-		static_cast<float>(render->GetHeight())
-	));
+	Vector2 bottomRight = render->ScreenToWorld(Vector2(static_cast<float>(render->GetWidth()), static_cast<float>(render->GetHeight())));
 
 	AABB box = player->getAABB();
 	Vector2 pos = player->getPos();

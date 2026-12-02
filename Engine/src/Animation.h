@@ -3,6 +3,7 @@
 #include "Frame.h"
 #include "Timer.h"
 #include <vector>
+#include <Vector2.h>
 
 class BASEGAME_API Animation
 {
@@ -12,13 +13,13 @@ public:
 
 	void Update(Timer& timer);
 
-	void AddFrame(float frameX, float frameY,
-		float frameWidth, float frameHeigth,
+	void AddFrame(Vector2(frames),
+		Vector2(frameSize),
 		float textureWidth, float textureHeigth,
 		float durationInSecs);
 
-	void AddFrames(float frameX, float frameY,
-		float frameWidth, float frameHeigth,
+	void AddFrames(Vector2(frames),
+		Vector2(frameSize),
 		float textureWidth, float textureHeigth,
 		float durationInSecs,
 		int frameCount);

@@ -27,22 +27,22 @@ void Animation::Update(Timer& timer)
 
 }
 
-void Animation::AddFrame(float frameX, float frameY,
-	float frameWidth, float frameHeigth,
+void Animation::AddFrame(Vector2(frames),
+	Vector2(frameSize),
 	float textureWidth, float textureHeigth,
 	float durationInSecs)
 {
 	_length = durationInSecs * 1000;
 
-	float u0 = (frameX) / textureWidth;
-	float u1 = ((frameX) + frameWidth) / textureWidth;
+	float u0 = (frames.x) / textureWidth;
+	float u1 = ((frames.x) + frameSize.x) / textureWidth;
 
-	float v0 = 1.0f - (frameY / textureHeigth);
-	float v1 = 1.0f - ((frameY + frameHeigth) / textureHeigth);
+	float v0 = 1.0f - (frames.y / textureHeigth);
+	float v1 = 1.0f - ((frames.y + frameSize.y) / textureHeigth);
 
 	Frame frame;
-	frame.width = frameWidth;
-	frame.height = frameHeigth;
+	frame.width = frameSize.x;
+	frame.height = frameSize.y;
 
 	frame.uvCoords[0] = { u0, v1 }; // abajo izquierda
 	frame.uvCoords[1] = { u1, v1 }; // abajo derecha
@@ -51,16 +51,16 @@ void Animation::AddFrame(float frameX, float frameY,
 
 	_frames.push_back(frame);
 }
-void Animation::AddFrames(float frameX, float frameY,
-	float frameWidth, float frameHeigth,
-	float textureWidth, float textureHeigth,
+void Animation::AddFrames(Vector2(frames),
+	Vector2(frameSize), float textureWidth,
+	float textureHeigth,
 	float durationInSecs,
 	int frameCount)
 {
 	for (int i = 0; i < frameCount; i++)
 	{
-		AddFrame(frameX + (frameWidth * i), frameY,
-			frameWidth, frameHeigth,
+		AddFrame({ frames.x + (frameSize.x * i), frames.y },
+			{ frameSize.x, frameSize.y },
 			textureWidth, textureHeigth,
 			durationInSecs);
 	}
