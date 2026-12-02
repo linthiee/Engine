@@ -35,9 +35,11 @@ public:
 
 	void UpdateVBO(unsigned int vbo, const float* positions, int posSizeInBytes);
 
-	void InitBuffers(const float* positions, int posSizeInBytes, const unsigned int* indices, int indicesSizeInBytes, unsigned int& vao, unsigned int& vbo, unsigned int& ibo);
+	void InitBuffers(const float* positions, int posSizeInBytes, const unsigned int* indices, int indicesSizeInBytes, unsigned int& vao, unsigned int& vbo, unsigned int& ibo, bool hasUvs);
 	void BindVAO(unsigned int vao);
 	void DeleteBuffers(unsigned int& vao, unsigned int& vbo, unsigned int& ibo);
+
+	void SetVertexColor(float r, float g, float b, float a);
 
 	glm::mat4x4 getProjectionMat4x4() const;
 	glm::mat4x4 getViewMat4x4() const;

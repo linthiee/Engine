@@ -11,7 +11,7 @@ Shape::~Shape()
 
 void Shape::InitBuffer()
 {
-	renderer->InitBuffers(positions.data(), positions.size() * sizeof(float), indices.data(), indices.size() * sizeof(unsigned int), vao, buffer, ibo);
+	renderer->InitBuffers(positions.data(), positions.size() * sizeof(float), indices.data(), indices.size() * sizeof(unsigned int), vao, buffer, ibo, false);
 }
 
 void Shape::Draw()

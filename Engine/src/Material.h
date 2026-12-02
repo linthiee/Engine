@@ -25,6 +25,7 @@ public:
 	void CreateMaterialProgram();
 
 	void SetUniformMat4f(const char* name, const glm::mat4x4& matrix);
+	void SetUniform4f(const char* name, float v0, float v1, float v2, float v3);
 	void SetUniform1i(const char* name, int value);
 	int GetUniformLocation(const char* name);
 

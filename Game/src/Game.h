@@ -25,8 +25,7 @@ private:
 	void HandleSquareInput();
 	void UpdateEntities();
 	void DrawEntities();
-	void CheckGameBounds(Sprite* player);
-	void CheckGameBounds(Square* square);
+	void CheckGameBounds(Entity2D* player);
 
 	Sprite* samus;
 	Sprite* chozoStatue;

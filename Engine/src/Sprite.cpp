@@ -94,7 +94,7 @@ void Sprite::FlipX(bool flip)
 
 void Sprite::InitBuffer()
 {
-	renderer->InitBuffers(positions.data(), positions.size() * sizeof(float), indices.data(), indices.size() * sizeof(unsigned int), vao, vbo, ibo);
+	renderer->InitBuffers(positions.data(), positions.size() * sizeof(float), indices.data(), indices.size() * sizeof(unsigned int), vao, vbo, ibo, true);
 }
 
 void Sprite::Draw()

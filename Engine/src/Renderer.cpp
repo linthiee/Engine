@@ -3,7 +3,7 @@
 
 Renderer::Renderer()
 {
-	
+
 }
 
 glm::vec4 Renderer::GetViewport() const
@@ -77,8 +77,10 @@ void Renderer::UpdateVBO(unsigned int vbo, const float* positions, int posSizeIn
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-void Renderer::InitBuffers(const float* positions, int posSizeInBytes, const unsigned int* indices, int indicesSizeInBytes, unsigned int& vao, unsigned int& vbo, unsigned int& ibo)
+void Renderer::InitBuffers(const float* positions, int posSizeInBytes, const unsigned int* indices, int indicesSizeInBytes, unsigned int& vao, unsigned int& vbo, unsigned int& ibo, bool hasUvs)
 {
+	int stride = hasUvs ? sizeof(float) * 7 : sizeof(float) * 5;
+
 	glGenVertexArrays(1, &vao);
 	glBindVertexArray(vao);
 
@@ -87,17 +89,17 @@ void Renderer::InitBuffers(const float* positions, int posSizeInBytes, const uns
 	glBufferData(GL_ARRAY_BUFFER, posSizeInBytes, positions, GL_DYNAMIC_DRAW);
 
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 7, (void*)0);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, stride, (void*)0);
 
 	glGenBuffers(1, &ibo);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicesSizeInBytes, indices, GL_DYNAMIC_DRAW);
 
-	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 7, (void*)(2 * sizeof(float)));
-
-	glEnableVertexAttribArray(2);
-	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 7, (void*)(5 * sizeof(float)));
+	if (hasUvs)
+	{
+		glEnableVertexAttribArray(2);
+		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride, (void*)(5 * sizeof(float)));
+	}
 
 	glBindVertexArray(0);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -114,6 +116,11 @@ void Renderer::DeleteBuffers(unsigned int& vao, unsigned int& vbo, unsigned int&
 	glDeleteVertexArrays(1, &vao);
 	glDeleteBuffers(1, &vbo);
 	glDeleteBuffers(1, &ibo);
+}
+
+void Renderer::SetVertexColor(float r, float g, float b, float a)
+{
+	glVertexAttrib4f(1, r, g, b, a);
 }
 
 glm::mat4x4 Renderer::getProjectionMat4x4() const

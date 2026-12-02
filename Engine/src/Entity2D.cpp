@@ -24,6 +24,7 @@ void Entity2D::Draw(int vertexCount)
 
 	glm::mat4 mvp = renderer->getProjectionMat4x4() * renderer->getViewMat4x4() * getTRSMatrix();
 	material->SetUniformMat4f("u_MVP", mvp);
+	renderer->SetVertexColor(color.r, color.g, color.b, color.a);
 
 	renderer->Draw(vertexCount);
 }
@@ -73,4 +74,21 @@ AABB Entity2D::getAABB() const
 	box.maxY = centerY + halfHeight;
 
 	return box;
+}
+
+void Entity2D::setColor(Color newColor)
+{
+	color.r = newColor.r;
+	color.g = newColor.g;
+	color.b = newColor.b;
+}
+
+void Entity2D::setAlpha(float alpha)
+{
+	if (alpha < 0)
+		alpha = 0;
+	if (alpha > 1.0f)
+		alpha = 1.0f;
+
+	color.a = alpha;
 }

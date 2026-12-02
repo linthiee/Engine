@@ -1,5 +1,6 @@
 #include "Timer.h"
 #include "Game.h"
+#include "Color.h"
 #include <iostream>
 
 void Game::Init()
@@ -10,14 +11,16 @@ void Game::Init()
 	samus = new Sprite(render, "res/Textures/Samus.png", 32.0f);
 	chozoStatue = new Sprite(render, "res/Textures/ChozoStatue.png", 64.0f);
 
+	magentaFilter = new Square(render);
+
 	samus->setMaterial(texShader);
 	chozoStatue->setMaterial(texShader);
 
-	magentaFilter = new Square(render);
+	magentaFilter->setColor(Colors::Magenta);
+	magentaFilter->setMaterial(shader);
+	magentaFilter->setAlpha(0.5f);
 
 	chozoStatue->setPos({ 2.0f, 0.0f });
-
-	magentaFilter->setMaterial(shader);
 
 	samus->setCollider(Vector2(0.8f, 1.2f), Vector2(0.0f, -0.2f));
 	chozoStatue->setCollider(Vector2(1.8f, 1.5f), Vector2(0.0f, 0.0f));
@@ -228,13 +231,13 @@ void Game::DrawEntities()
 	magentaFilter->Draw();
 }
 
-void Game::CheckGameBounds(Sprite* player)
+void Game::CheckGameBounds(Entity2D* entity)
 {
 	Vector2 topLeft = render->ScreenToWorld(Vector2(0.0f, 0.0f));
 	Vector2 bottomRight = render->ScreenToWorld(Vector2(static_cast<float>(render->GetWidth()), static_cast<float>(render->GetHeight())));
 
-	AABB box = player->getAABB();
-	Vector2 pos = player->getPos();
+	AABB box = entity->getAABB();
+	Vector2 pos = entity->getPos();
 
 	// Izquierda y derecha
 	if (box.minX < topLeft.x)
@@ -248,30 +251,7 @@ void Game::CheckGameBounds(Sprite* player)
 	else if (box.maxY > topLeft.y)
 		pos.y -= (box.maxY - topLeft.y);
 
-	player->setPos(pos);
-}
-
-void Game::CheckGameBounds(Square* square)
-{
-	Vector2 topLeft = render->ScreenToWorld(Vector2(0.0f, 0.0f));
-	Vector2 bottomRight = render->ScreenToWorld(Vector2(static_cast<float>(render->GetWidth()), static_cast<float>(render->GetHeight())));
-
-	AABB box = square->getAABB();
-	Vector2 pos = square->getPos();
-
-	// Izquierda y derecha
-	if (box.minX < topLeft.x)
-		pos.x += (topLeft.x - box.minX);
-	else if (box.maxX > bottomRight.x)
-		pos.x -= (box.maxX - bottomRight.x);
-
-	// Abajo y arriba
-	if (box.minY < bottomRight.y)
-		pos.y += (bottomRight.y - box.minY);
-	else if (box.maxY > topLeft.y)
-		pos.y -= (box.maxY - topLeft.y);
-
-	square->setPos(pos);
+	entity->setPos(pos);
 }
 
 Game::Game()
