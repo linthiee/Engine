@@ -17,6 +17,11 @@ protected:
 	Vector2 colliderSize = { 0.0f, 0.0f };
 	Vector2 colliderOffset = { 0.0f, 0.0f };
 
+	Vector2 defaultCollider = { 0.0f, 0.0f };
+	Vector2 defaultColliderOffset = { 0.0f, 0.0f };
+
+	bool hasDefaultCollider;
+
 public:
 	Entity2D(Renderer* renderer);
 	Entity2D(Renderer* renderer, Vector2 pos, Vector3 rot, Vector2 scale);
@@ -28,6 +33,7 @@ public:
 	Material* getMaterial() const;
 
 	void setCollider(Vector2 size, Vector2 offset);
+	void resetColliderToDefault();
 	AABB getAABB() const;
 };
 

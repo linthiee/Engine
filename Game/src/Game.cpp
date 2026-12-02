@@ -23,7 +23,6 @@ void Game::Init()
 	InitAnimations();
 
 	rock->SetAnimation(rockIdle);
-
 }
 
 void Game::Update()
@@ -150,13 +149,20 @@ void Game::HandlePlayerInput()
 	}
 
 	if (isSpinning)
+	{
 		knuckles->SetAnimation(spin);
+		knuckles->resetColliderToDefault();
+	}
 	else if (collided)
 		knuckles->SetAnimation(collide);
 	else if (direction.x != 0.0f || direction.y != 0.0f)
 		knuckles->SetAnimation(walk);
 	else
 		knuckles->SetAnimation(idle);
+
+	if (input->isKeyPressed(KEY_X))
+		knuckles->setCollider(Vector2{ 20.0f, 0.0f }, Vector2{ 0.0f, 0.0f });
+
 }
 
 void Game::UpdateEntities()
@@ -173,10 +179,7 @@ void Game::DrawEntities()
 void Game::CheckGameBounds(Sprite* player)
 {
 	Vector2 topLeft = render->ScreenToWorld(Vector2(0.0f, 0.0f));
-	Vector2 bottomRight = render->ScreenToWorld(Vector2(
-		static_cast<float>(render->GetWidth()),
-		static_cast<float>(render->GetHeight())
-	));
+	Vector2 bottomRight = render->ScreenToWorld(Vector2(static_cast<float>(render->GetWidth()),static_cast<float>(render->GetHeight())));
 
 	AABB box = player->getAABB();
 	Vector2 pos = player->getPos();
