@@ -21,6 +21,8 @@ private:
 public:
 	Renderer();
 
+	glm::vec4 GetViewport() const;
+
 	Vector2 WorldToScreen(Vector2 worldPos) const;
 	Vector2 ScreenToWorld(Vector2 screenPos) const;
 

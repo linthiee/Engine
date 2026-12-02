@@ -6,29 +6,34 @@ Renderer::Renderer()
 	
 }
 
-Vector2 Renderer::WorldToScreen(Vector2 worldPos) const
+glm::vec4 Renderer::GetViewport() const
 {
-	glm::vec4 clipSpace = projection * view * glm::vec4(worldPos.x, worldPos.y, 0.0f, 1.0f);
-	glm::vec3 ndc = glm::vec3(clipSpace) / clipSpace.w;
-
-	float screenX = (ndc.x + 1.0f) * 0.5f * static_cast<float>(screenWidth);
-	float screenY = (1.0f - ndc.y) * 0.5f * static_cast<float>(screenHeight);
-
-	return Vector2(screenX, screenY);
+	return glm::vec4(0.0f, 0.0f, static_cast<float>(screenWidth), static_cast<float>(screenHeight));
 }
 
 Vector2 Renderer::ScreenToWorld(Vector2 screenPos) const
 {
-	float ndcX = (2.0f * screenPos.x) / static_cast<float>(screenWidth) - 1.0f;
-	float ndcY = 1.0f - (2.0f * screenPos.y) / static_cast<float>(screenHeight);
+	glm::vec4 viewport = GetViewport();
 
-	glm::mat4 invVP = glm::inverse(projection * view);
-	glm::vec4 worldPos = invVP * glm::vec4(ndcX, ndcY, 0.0f, 1.0f);
+	if (viewport.z <= 0.0f || viewport.w <= 0.0f)
+		return Vector2(0.0f, 0.0f);
 
-	if (worldPos.w != 0.0f)
-		worldPos /= worldPos.w;
+	glm::vec3 glScreenPos(screenPos.x, viewport.w - screenPos.y, 0.0f);
+	glm::vec3 worldPos = glm::unProject(glScreenPos, view, projection, viewport);
 
 	return Vector2(worldPos.x, worldPos.y);
+}
+
+Vector2 Renderer::WorldToScreen(Vector2 worldPos) const
+{
+	glm::vec4 viewport = GetViewport();
+
+	if (viewport.z <= 0.0f || viewport.w <= 0.0f)
+		return Vector2(0.0f, 0.0f);
+
+	glm::vec3 glScreenPos = glm::project(glm::vec3(worldPos.x, worldPos.y, 0.0f), view, projection, viewport);
+
+	return Vector2(glScreenPos.x, viewport.w - glScreenPos.y);
 }
 
 int Renderer::GetWidth() const

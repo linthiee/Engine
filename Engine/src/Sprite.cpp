@@ -7,7 +7,7 @@ Sprite::Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit)
 
 	if (importer->GetWidth() > 0 && importer->GetHeight() > 0)
 	{
-		setScale(Vector2(importer->GetWidth() / pixelsPerUnit,importer->GetHeight() / pixelsPerUnit));
+		setScale(Vector2(importer->GetWidth() / pixelsPerUnit, importer->GetHeight() / pixelsPerUnit));
 	}
 
 	positions =
