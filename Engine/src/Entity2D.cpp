@@ -4,11 +4,13 @@ Entity2D::Entity2D(Renderer* renderer) : Entity(renderer)
 {
 	this->renderer = renderer;
 	material = nullptr;
+	hasDefaultCollider = false;
 }
 
 Entity2D::Entity2D(Renderer* renderer, Vector2 pos, Vector3 rot, Vector2 scale) : Entity(renderer, pos, rot, scale)
 {
 	material = nullptr;
+	hasDefaultCollider = false;
 }
 
 Entity2D::~Entity2D()
@@ -40,7 +42,21 @@ void Entity2D::setCollider(Vector2 size, Vector2 offset)
 {
 	colliderSize = size;
 	colliderOffset = offset;
+
+	if (!hasDefaultCollider)
+	{
+		defaultColliderSize = size;
+		defaultColliderOffset = offset;
+		hasDefaultCollider = true;
+	}
 }
+
+void Entity2D::resetColliderToDefault()
+{
+	colliderSize = defaultColliderSize;
+	colliderOffset = defaultColliderOffset;
+}
+
 
 AABB Entity2D::getAABB() const
 {
