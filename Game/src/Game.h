@@ -16,22 +16,27 @@ public:
 
 private:
 
+	int collisionCount;
+	bool wasColliding;
+	const int collisionMax = 3;
+
 	void InitAnimations();
 	void HandlePlayerInput();
+	void HandleSquareInput();
 	void UpdateEntities();
 	void DrawEntities();
 	void CheckGameBounds(Sprite* player);
+	void CheckGameBounds(Square* square);
 
-	Triangle* triangle;
-	Square* square;
-	Sprite* cow;
-	Sprite* bunny;
+	Sprite* samus;
+	Sprite* chozoStatue;
 
-	Animation* cowIdleAnim;
+	Animation* idle;
+	Animation* runningLeft;
+	Animation* runningRight;
 
-	Animation* idleAnim;
-	Animation* walkDownAnim;
-	Animation* walkUpAnim;
-	Animation* walkLeftAnim;
-	Animation* walkRightAnim;
+	Animation* chozoStatueNormal;
+	Animation* chozoStatueCollided;
+
+	Square* magentaFilter;
 };

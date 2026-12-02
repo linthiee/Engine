@@ -23,10 +23,10 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="res\Shaders\BasicShader.fragment">
+    <None Include="res\Shaders\MagentaTransparency.fragment">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="res\Shaders\BasicShader.vertex">
+    <None Include="res\Shaders\MagentaTransparency.vertex">
       <Filter>Source Files</Filter>
     </None>
     <None Include="res\Textures\TextureShader.fragment">

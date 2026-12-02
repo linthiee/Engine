@@ -4,25 +4,23 @@
 
 void Game::Init()
 {
-	Material* shader = new Material("res/Shaders/BasicShader.vertex", "res/Shaders/BasicShader.fragment");
+	Material* shader = new Material("res/Shaders/MagentaTransparency.vertex", "res/Shaders/MagentaTransparency.fragment");
 	Material* texShader = new Material("res/Textures/TextureShader.vertex", "res/Textures/TextureShader.fragment");
 
-	cow = new Sprite(render, "res/Textures/Cow Spritesheet.png", 32.0f);
-	bunny = new Sprite(render, "res/Textures/Bunny Spritesheet.png", 32.0f);
+	samus = new Sprite(render, "res/Textures/Samus.png", 32.0f);
+	chozoStatue = new Sprite(render, "res/Textures/ChozoStatue.png", 64.0f);
 
-	cow->setMaterial(texShader);
-	bunny->setMaterial(texShader);
+	samus->setMaterial(texShader);
+	chozoStatue->setMaterial(texShader);
 
-	triangle = new Triangle(render);
-	square = new Square(render);
+	magentaFilter = new Square(render);
 
-	triangle->setMaterial(shader);
-	square->setMaterial(shader);
+	chozoStatue->setPos({ 2.0f, 0.0f });
 
-	cow->setPos(Vector2(2.0f, 2.0f));
+	magentaFilter->setMaterial(shader);
 
-	bunny->setCollider(Vector2(0.6f, 0.6f), Vector2(0.0f, -0.1f));
-	cow->setCollider(Vector2(0.5f, 0.2f), Vector2(0.0f, -0.2f));
+	samus->setCollider(Vector2(0.8f, 1.2f), Vector2(0.0f, -0.2f));
+	chozoStatue->setCollider(Vector2(1.8f, 1.5f), Vector2(0.0f, 0.0f));
 
 	InitAnimations();
 }
@@ -30,154 +28,204 @@ void Game::Init()
 void Game::Update()
 {
 	HandlePlayerInput();
+	HandleSquareInput();
+
 	UpdateEntities();
+
 	DrawEntities();
 }
 
 void Game::Deinit()
 {
-	delete triangle;
-	delete square;
-	delete cow;
-	delete bunny;
+	delete magentaFilter;
 
-	delete cowIdleAnim;
+	delete samus;
+	delete chozoStatue;
 
-	delete idleAnim;
-	delete walkDownAnim;
-	delete walkUpAnim;
-	delete walkLeftAnim;
-	delete walkRightAnim;
+	delete idle;
+	delete runningLeft;
+	delete runningRight;
 
-	triangle = nullptr;
-	square = nullptr;
-	cow = nullptr;
-	bunny = nullptr;
+	delete chozoStatueNormal;
+	delete chozoStatueCollided;
 
-	cowIdleAnim = nullptr;
+	magentaFilter = nullptr;
 
-	idleAnim = nullptr;
-	walkDownAnim = nullptr;
-	walkUpAnim = nullptr;
-	walkLeftAnim = nullptr;
-	walkRightAnim = nullptr;
+	samus = nullptr;
+	chozoStatue = nullptr;
+
+	idle = nullptr;
+	runningLeft = nullptr;
+	runningRight = nullptr;
+
+	chozoStatueNormal = nullptr;
+	chozoStatueCollided = nullptr;
+
 }
 
 void Game::InitAnimations()
 {
-	float cowTexW = cow->GetTextureWidth();
-	float cowTexH = cow->GetTextureHeight();
+	float samusTexW = samus->GetTextureWidth();
+	float samusTexH = samus->GetTextureHeight();
 
-	float cowFrameW = cowTexW / 3.0f;
-	float cowFrameH = cowTexH / 2.0f;
+	float chozoTexW = chozoStatue->GetTextureWidth();
+	float chozoTexH = chozoStatue->GetTextureHeight();
 
-	float texW = bunny->GetTextureWidth();
-	float texH = bunny->GetTextureHeight();
-
-	float frameW = texW / 4.0f;
-	float frameH = texH / 4.0f;
 	float duration = 0.8f;
 
-	cowIdleAnim = new Animation();
-	cowIdleAnim->AddFrames({ 0.0f, 0.0f }, { cowFrameW, cowFrameH }, cowTexW, cowTexH, duration, 2);
+#pragma region Idle
 
-	idleAnim = new Animation();
-	idleAnim->AddFrames({ 0.0f, 0.0f }, { frameW, frameH }, texW, texH, duration, 2);
+	idle = new Animation();
+	idle->AddFrame({ 24.0f, 6.0f }, { 36.0f, 63.0f }, samusTexW, samusTexH, duration);
+	idle->AddFrame({ 91.0f, 6.0f }, { 35.0f, 63.0f }, samusTexW, samusTexH, duration);
+	idle->AddFrame({ 155.0f, 6.0f }, { 35.0f, 63.0f }, samusTexW, samusTexH, duration);
+	idle->AddFrame({ 219.0f, 6.0f }, { 35.0f, 63.0f }, samusTexW, samusTexH, duration);
+	idle->AddFrame({ 284.0f, 6.0f }, { 35.0f, 63.0f }, samusTexW, samusTexH, duration);
 
-	walkDownAnim = new Animation();
-	walkDownAnim->AddFrames({ frameW * 2.0f, 0.0f }, { frameW, frameH }, texW, texH, duration, 2);
+#pragma endregion
+#pragma region RunningLeft
+	runningLeft = new Animation();
+	runningLeft->AddFrame({ 23.0f, 178.0f }, { 36.0f, 69.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 97.0f, 177.0f }, { 46.0f, 60.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 178.0f, 176.0f }, { 49.0f, 60.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 260.0f, 176.0f }, { 55.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 260.0f, 176.0f }, { 55.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 344.0f, 177.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 433.0f, 178.0f }, { 30.0f, 58.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 508.0f, 177.0f }, { 44.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 585.0f, 176.0f }, { 51.0f, 60.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 668.0f, 177.0f }, { 54.0f, 57.0f }, samusTexW, samusTexH, duration);
+	runningLeft->AddFrame({ 751.0f, 178.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
+#pragma endregion
+#pragma region RunningRight
 
-	walkUpAnim = new Animation();
-	walkUpAnim->AddFrames({ frameW * 2.0f, frameH * 1.0f }, { frameW, frameH }, texW, texH, duration, 2);
+	runningRight = new Animation();
+	runningRight->AddFrame({ 24.0f, 254.0f }, { 39.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 104.0f, 254.0f }, { 47.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 181.0f, 253.0f }, { 55.0f, 60.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 258.0f, 253.0f }, { 56.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 340.0f, 253.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 436.0f, 254.0f }, { 32.0f, 58.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 511.0f, 254.0f }, { 45.0f, 58.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 589.0f, 253.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 667.0f, 253.0f }, { 54.0f, 58.0f }, samusTexW, samusTexH, duration);
+	runningRight->AddFrame({ 749.0f, 254.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
 
-	walkLeftAnim = new Animation();
-	walkLeftAnim->AddFrames({ frameW * 2.0f, frameH * 2.0f }, { frameW, frameH }, texW, texH, duration, 2);
+#pragma endregion
 
-	walkRightAnim = new Animation();
-	walkRightAnim->AddFrames({ frameW * 2.0f, frameH * 3.0f }, { frameW, frameH }, texW, texH, duration, 2);
+	chozoStatueNormal = new Animation();
+	chozoStatueNormal->AddFrame({ 2.0f, 4.0f }, { 114.0f, 108.0f }, chozoTexW, chozoTexH, duration);
 
-	bunny->SetAnimation(walkDownAnim);
-	cow->SetAnimation(cowIdleAnim);
+	chozoStatueCollided = new Animation();
+	chozoStatueCollided->AddFrame({ 123.0f, 4.0f }, { 125.0f, 108.0f }, chozoTexW, chozoTexH, duration);
+
+	samus->SetAnimation(idle);
+	chozoStatue->SetAnimation(chozoStatueNormal);
 }
 
 void Game::HandlePlayerInput()
 {
-	if (input->isMouseButtonPressed(MOUSE_BUTTON_LEFT))
-		std::cout << "X: " << input->getMousePos().x << " Y: " << input->getMousePos().y << "\r\r\r";
-
-	Vector2 translation = triangle->getPos();
-	translation.y += 0.01f;
-	triangle->setPos(translation);
+	bool isCollidingThisFrame = false;
 
 	float speed = 0.03f;
 	Vector2 direction(0.0f, 0.0f);
 
-	if (input->isKeyPressed(KEY_W))
-	{
-		direction.y += 1.0f;
-		bunny->SetAnimation(walkUpAnim);
-	}
-	if (input->isKeyPressed(KEY_S))
-	{
-		direction.y -= 1.0f;
-		bunny->SetAnimation(walkDownAnim);
-	}
 	if (input->isKeyPressed(KEY_D))
 	{
 		direction.x += 1.0f;
-		bunny->SetAnimation(walkRightAnim);
+		samus->SetAnimation(runningRight);
 	}
 	if (input->isKeyPressed(KEY_A))
 	{
 		direction.x -= 1.0f;
-		bunny->SetAnimation(walkLeftAnim);
+		samus->SetAnimation(runningLeft);
+	}
+
+	if (input->isKeyPressed(KEY_B))
+	{
+		collisionCount = 0;
+		wasColliding = false;
+		chozoStatue->SetAnimation(chozoStatueNormal);
+	}
+
+	if (direction.x != 0.0f)
+	{
+		direction = Normalize(direction);
+		Vector2 pos = samus->getPos();
+
+		float prevX = pos.x;
+		pos.x += direction.x * speed;
+		samus->setPos(pos);
+		if (collisionManager->CheckAABB(samus, chozoStatue))
+		{
+			pos.x = prevX;
+			samus->setPos(pos);
+
+			isCollidingThisFrame = true;
+		}
+
+		CheckGameBounds(samus);
+	}
+	else
+		samus->SetAnimation(idle);
+
+	if (isCollidingThisFrame && !wasColliding)
+	{
+		collisionCount++;
+		if (collisionCount >= collisionMax)
+			chozoStatue->SetAnimation(chozoStatueCollided);
+	}
+
+	wasColliding = isCollidingThisFrame;
+}
+
+void Game::HandleSquareInput()
+{
+	float speed = 0.03f;
+	Vector2 direction(0.0f, 0.0f);
+
+	if (input->isKeyPressed(KEY_UP))
+	{
+		direction.y += 1.0f;
+	}
+	if (input->isKeyPressed(KEY_DOWN))
+	{
+		direction.y -= 1.0f;
+	}
+	if (input->isKeyPressed(KEY_LEFT))
+	{
+		direction.x -= 1.0f;
+	}
+	if (input->isKeyPressed(KEY_RIGHT))
+	{
+		direction.x += 1.0f;
 	}
 
 	if (direction.x != 0.0f || direction.y != 0.0f)
 	{
 		direction = Normalize(direction);
-		Vector2 pos = bunny->getPos();
+		Vector2 pos = magentaFilter->getPos();
 
-		float prevX = pos.x;
 		pos.x += direction.x * speed;
-		bunny->setPos(pos);
-		if (collisionManager->CheckAABB(bunny, cow))
-		{
-			pos.x = prevX;
-			bunny->setPos(pos);
-		}
-
-		float prevY = pos.y;
 		pos.y += direction.y * speed;
-		bunny->setPos(pos);
-		if (collisionManager->CheckAABB(bunny, cow))
-		{
-			pos.y = prevY;
-			bunny->setPos(pos);
-		}
+		magentaFilter->setPos(pos);
 
-		CheckGameBounds(bunny);
+		CheckGameBounds(magentaFilter);
 	}
-	else
-		bunny->SetAnimation(idleAnim);
 }
 
 void Game::UpdateEntities()
 {
-	Vector3 rotation = square->getRot();
-	rotation.z += 0.1f;
-	square->setRot(rotation);
-
-	bunny->UpdateAnimation(timer);
-	cow->UpdateAnimation(timer);
+	samus->UpdateAnimation(timer);
+	chozoStatue->UpdateAnimation(timer);
 }
 
 void Game::DrawEntities()
 {
-	triangle->Draw();
-	square->Draw();
-	cow->Draw();
-	bunny->Draw();
+	samus->Draw();
+	chozoStatue->Draw();
+
+	magentaFilter->Draw();
 }
 
 void Game::CheckGameBounds(Sprite* player)
@@ -203,12 +251,45 @@ void Game::CheckGameBounds(Sprite* player)
 	player->setPos(pos);
 }
 
+void Game::CheckGameBounds(Square* square)
+{
+	Vector2 topLeft = render->ScreenToWorld(Vector2(0.0f, 0.0f));
+	Vector2 bottomRight = render->ScreenToWorld(Vector2(static_cast<float>(render->GetWidth()), static_cast<float>(render->GetHeight())));
+
+	AABB box = square->getAABB();
+	Vector2 pos = square->getPos();
+
+	// Izquierda y derecha
+	if (box.minX < topLeft.x)
+		pos.x += (topLeft.x - box.minX);
+	else if (box.maxX > bottomRight.x)
+		pos.x -= (box.maxX - bottomRight.x);
+
+	// Abajo y arriba
+	if (box.minY < bottomRight.y)
+		pos.y += (bottomRight.y - box.minY);
+	else if (box.maxY > topLeft.y)
+		pos.y -= (box.maxY - topLeft.y);
+
+	square->setPos(pos);
+}
+
 Game::Game()
 {
-	triangle = nullptr;
-	square = nullptr;
-	cow = nullptr;
-	bunny = nullptr;
+	collisionCount = 0;
+	wasColliding = false;
+
+	magentaFilter = nullptr;
+
+	samus = nullptr;
+	chozoStatue = nullptr;
+
+	idle = nullptr;
+	runningLeft = nullptr;
+	runningRight = nullptr;
+
+	chozoStatueNormal = nullptr;
+	chozoStatueCollided = nullptr;
 }
 
 Game::~Game() {}

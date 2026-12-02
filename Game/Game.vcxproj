@@ -31,8 +31,8 @@
     <ClInclude Include="src\Game.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="res\Shaders\BasicShader.fragment" />
-    <None Include="res\Shaders\BasicShader.vertex" />
+    <None Include="res\Shaders\MagentaTransparency.fragment" />
+    <None Include="res\Shaders\MagentaTransparency.vertex" />
     <None Include="res\Textures\TextureShader.fragment" />
     <None Include="res\Textures\TextureShader.vertex" />
   </ItemGroup>
