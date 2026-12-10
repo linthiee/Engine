@@ -22,6 +22,7 @@ private:
 	bool isFlippedX = false;
 
 public:
+	Sprite();
 	Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit);
 	virtual ~Sprite();
 

@@ -21,6 +21,7 @@ protected:
 	bool isDirty;
 
 public:
+	Entity();
 	Entity(Renderer* renderer);
 	Entity(Renderer* renderer, Vector2 pos, Vector3 rot, Vector2 scale);
 	virtual ~Entity();

@@ -1,5 +1,9 @@
 #include "Sprite.h"
 
+Sprite::Sprite()
+{
+}
+
 Sprite::Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit) : Entity2D(renderer), pixelsPerUnit(pixelsPerUnit)
 {
 	importer = new TextureImporter(texturePath);

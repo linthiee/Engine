@@ -24,6 +24,7 @@ protected:
 
 	bool hasDefaultCollider;
 public:
+	Entity2D();
 	Entity2D(Renderer* renderer);
 	Entity2D(Renderer* renderer, Vector2 pos, Vector3 rot, Vector2 scale);
 	virtual ~Entity2D();
