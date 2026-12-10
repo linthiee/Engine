@@ -33,7 +33,10 @@
     <ClCompile Include="src\Square.cpp" />
     <ClCompile Include="src\stb_image.cpp" />
     <ClCompile Include="src\TextureImporter.cpp" />
+    <ClCompile Include="src\Tile.cpp" />
+    <ClCompile Include="src\Tilemap.cpp" />
     <ClCompile Include="src\Timer.cpp" />
+    <ClCompile Include="src\tinyxml2.cpp" />
     <ClCompile Include="src\Triangle.cpp" />
     <ClCompile Include="src\Vector2.cpp" />
     <ClCompile Include="src\Vector3.cpp" />
@@ -56,7 +59,10 @@
     <ClInclude Include="src\Square.h" />
     <ClInclude Include="src\stb_image.h" />
     <ClInclude Include="src\TextureImporter.h" />
+    <ClInclude Include="src\Tile.h" />
+    <ClInclude Include="src\Tilemap.h" />
     <ClInclude Include="src\Timer.h" />
+    <ClInclude Include="src\tinyxml2.h" />
     <ClInclude Include="src\Triangle.h" />
     <ClInclude Include="src\Vector2.h" />
     <ClInclude Include="src\Vector3.h" />
