@@ -3,6 +3,7 @@
 #include "Triangle.h"
 #include "Square.h"
 #include "Sprite.h"
+#include "Tilemap.h"
 
 class Game : public BaseGame
 {
@@ -38,4 +39,5 @@ private:
 	Animation* chozoStatueCollided;
 
 	Square* magentaFilter;
+	TileMap* tileMap;
 };

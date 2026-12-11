@@ -2,6 +2,7 @@
 
 Sprite::Sprite()
 {
+	ownsImporter = false;
 	importer = nullptr;
 	animation = nullptr;
 	pixelsPerUnit = 32.0f;
@@ -10,6 +11,7 @@ Sprite::Sprite()
 
 Sprite::Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit) : Entity2D(renderer), pixelsPerUnit(pixelsPerUnit)
 {
+	ownsImporter = false;
 	importer = new TextureImporter(texturePath);
 	ownsImporter = true;
 	Init();
@@ -17,11 +19,10 @@ Sprite::Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit)
 
 Sprite::Sprite(Renderer* renderer, TextureImporter* sharedTexture, float pixelsPerUnit) : Entity2D(renderer), pixelsPerUnit(pixelsPerUnit)
 {
-	importer = sharedTexture;
 	ownsImporter = false;
+	importer = sharedTexture;
 	Init();
 }
-
 
 void Sprite::Init()
 {
@@ -133,14 +134,16 @@ void Sprite::Draw()
 
 void Sprite::Destroy()
 {
-	if (vao != 0)
+	if (vao != 0 && renderer)
 	{
 		renderer->DeleteBuffers(vao, vbo, ibo);
 		vao = 0;
 	}
 	if (importer)
 	{
-		delete importer;
+		if (ownsImporter)
+			delete importer;
+
 		importer = nullptr;
 	}
 	positions.clear();

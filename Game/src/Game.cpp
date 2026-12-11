@@ -8,13 +8,19 @@ void Game::Init()
 	Material* shader = new Material("res/Shaders/MagentaTransparency.vertex", "res/Shaders/MagentaTransparency.fragment");
 	Material* texShader = new Material("res/Textures/TextureShader.vertex", "res/Textures/TextureShader.fragment");
 
-	samus = new Sprite(render, "res/Textures/Samus.png", 32.0f);
+	samus = new Sprite(render, "res/Textures/Samus.png", 64.0f);
 	chozoStatue = new Sprite(render, "res/Textures/ChozoStatue.png", 64.0f);
-
+	tileMap = new TileMap(render, 16.0f);
 	magentaFilter = new Square(render);
+
+	tileMap->importTileMap("res/Maps/SproutsLand.tmx");
 
 	samus->setMaterial(texShader);
 	chozoStatue->setMaterial(texShader);
+
+	tileMap->setMaterial(texShader);
+
+	samus->setMaterial(texShader);
 
 	magentaFilter->setColor(Colors::Magenta);
 	magentaFilter->setMaterial(shader);
@@ -22,8 +28,9 @@ void Game::Init()
 
 	chozoStatue->setPos({ 2.0f, 0.0f });
 
-	samus->setCollider(Vector2(0.8f, 1.2f), Vector2(0.0f, -0.2f));
+	samus->setCollider(Vector2(0.4f, 0.7f), Vector2(0.0f, -0.2f));
 	chozoStatue->setCollider(Vector2(1.8f, 1.5f), Vector2(0.0f, 0.0f));
+
 
 	InitAnimations();
 }
@@ -41,6 +48,7 @@ void Game::Update()
 void Game::Deinit()
 {
 	delete magentaFilter;
+	delete tileMap;
 
 	delete samus;
 	delete chozoStatue;
@@ -53,6 +61,7 @@ void Game::Deinit()
 	delete chozoStatueCollided;
 
 	magentaFilter = nullptr;
+	tileMap = nullptr;
 
 	samus = nullptr;
 	chozoStatue = nullptr;
@@ -133,6 +142,17 @@ void Game::HandlePlayerInput()
 	float speed = 0.03f;
 	Vector2 direction(0.0f, 0.0f);
 
+	if (input->isKeyPressed(KEY_W))
+	{
+		direction.y += 1.0f;
+		samus->SetAnimation(runningRight);
+	}
+	if (input->isKeyPressed(KEY_S))
+	{
+		direction.y -= 1.0f;
+		samus->SetAnimation(runningLeft);
+	}
+
 	if (input->isKeyPressed(KEY_D))
 	{
 		direction.x += 1.0f;
@@ -151,7 +171,7 @@ void Game::HandlePlayerInput()
 		chozoStatue->SetAnimation(chozoStatueNormal);
 	}
 
-	if (direction.x != 0.0f)
+	if (direction.x != 0.0f || direction.y != 0.0f)
 	{
 		direction = Normalize(direction);
 		Vector2 pos = samus->getPos();
@@ -162,11 +182,22 @@ void Game::HandlePlayerInput()
 		if (collisionManager->CheckAABB(samus, chozoStatue))
 		{
 			pos.x = prevX;
-			samus->setPos(pos);
 
 			isCollidingThisFrame = true;
 		}
 
+		float prevY = pos.y;
+		pos.y += direction.y * speed;
+		samus->setPos(pos);
+		if (collisionManager->CheckAABB(samus, chozoStatue))
+		{
+			pos.y = prevY;
+
+			isCollidingThisFrame = true;
+		}
+
+		samus->setPos(pos);
+		tileMap->checkCollision(*samus);
 		CheckGameBounds(samus);
 	}
 	else
@@ -225,6 +256,8 @@ void Game::UpdateEntities()
 
 void Game::DrawEntities()
 {
+	tileMap->Draw();
+
 	samus->Draw();
 	chozoStatue->Draw();
 
@@ -260,6 +293,7 @@ Game::Game()
 	wasColliding = false;
 
 	magentaFilter = nullptr;
+	tileMap = nullptr;
 
 	samus = nullptr;
 	chozoStatue = nullptr;
