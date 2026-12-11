@@ -13,7 +13,7 @@ void Game::Init()
 	tileMap = new TileMap(render, 16.0f);
 	magentaFilter = new Square(render);
 
-	tileMap->importTileMap("res/Maps/SproutsLand.tmx");
+	tileMap->ImportTileMap("res/Maps/SproutsLand.tmx");
 
 	samus->setMaterial(texShader);
 	chozoStatue->setMaterial(texShader);
@@ -197,7 +197,7 @@ void Game::HandlePlayerInput()
 		}
 
 		samus->setPos(pos);
-		tileMap->checkCollision(*samus);
+		tileMap->CheckCollision(*samus);
 		CheckGameBounds(samus);
 	}
 	else

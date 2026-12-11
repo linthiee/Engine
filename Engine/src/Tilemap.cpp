@@ -39,7 +39,7 @@ Tile* TileMap::tile(unsigned int uiId)
 	return nullptr;
 }
 
-void TileMap::setTile(Tile* newTile)
+void TileMap::SetTile(Tile* newTile)
 {
 	if (!newTile)
 		return;
@@ -57,13 +57,13 @@ void TileMap::setTile(Tile* newTile)
 	tiles.push_back(newTile);
 }
 
-Tile* TileMap::createTile(unsigned int id, Vector2 pixelPos, bool walkable)
+Tile* TileMap::CreateTile(unsigned int id, Vector2 pixelPos, bool walkable)
 {
 	TextureImporter* texture = tilesetTextures.empty() ? nullptr : tilesetTextures.back();
-	return createTile(id, pixelPos, texture, walkable);
+	return CreateTile(id, pixelPos, texture, walkable);
 }
 
-Tile* TileMap::createTile(unsigned int id, Vector2 pixelPos, TextureImporter* texture, bool walkable)
+Tile* TileMap::CreateTile(unsigned int id, Vector2 pixelPos, TextureImporter* texture, bool walkable)
 {
 	if (!renderer || !texture || tileWidth <= 0.0f || tileHeight <= 0.0f)
 		return nullptr;
@@ -78,13 +78,13 @@ Tile* TileMap::createTile(unsigned int id, Vector2 pixelPos, TextureImporter* te
 	Frame tileFrame(pixelPos, Vector2(tileWidth, tileHeight), imageWidth, imageHeight);
 
 	newTile->SetUVs(tileFrame);
-	setTile(newTile);
+	SetTile(newTile);
 
 	return newTile;
 }
 
 
-void TileMap::setMapTileId(int layer, unsigned int col, unsigned int row, unsigned int uiId)
+void TileMap::SetMapTileID(int layer, unsigned int col, unsigned int row, unsigned int uiId)
 {
 	if (layer < 0 || static_cast<int>(layer) >= tileMapGrid.size())
 		return;
@@ -94,7 +94,7 @@ void TileMap::setMapTileId(int layer, unsigned int col, unsigned int row, unsign
 	tileMapGrid[layer][row][col] = uiId;
 }
 
-unsigned int TileMap::getMapTileId(int layer, unsigned int col, unsigned int row) const
+unsigned int TileMap::GetMapTileID(int layer, unsigned int col, unsigned int row) const
 {
 	if (layer < 0 || static_cast<int>(layer) >= tileMapGrid.size())
 		return 0;
@@ -104,23 +104,23 @@ unsigned int TileMap::getMapTileId(int layer, unsigned int col, unsigned int row
 	return tileMapGrid[layer][row][col];
 }
 
-void TileMap::setDimensions(float width, float height)
+void TileMap::SetDimensions(float width, float height)
 {
 	this->width = width;
 	this->height = height;
 
 	tileMapGrid.clear();
 	if (width > 0.0f && height > 0.0f)
-		addLayer();
+		AddLayer();
 }
 
-void TileMap::setTileDimensions(float tileWidth, float tileHeight)
+void TileMap::SetTileDimensions(float tileWidth, float tileHeight)
 {
 	this->tileWidth = tileWidth;
 	this->tileHeight = tileHeight;
 }
 
-void TileMap::setTexture(const char* texturePath)
+void TileMap::SetTexture(const char* texturePath)
 {
 	if (!texturePath)
 		return;
@@ -128,7 +128,7 @@ void TileMap::setTexture(const char* texturePath)
 	tilesetTextures.push_back(new TextureImporter(texturePath));
 }
 
-void TileMap::addLayer()
+void TileMap::AddLayer()
 {
 	if (width == 0 || height == 0)
 		return;
@@ -136,7 +136,7 @@ void TileMap::addLayer()
 	tileMapGrid.emplace_back(height, std::vector<unsigned int>(width, 0));
 }
 
-Vector2 TileMap::getTileWorldPos(unsigned int col, unsigned int row) const
+Vector2 TileMap::GetTileWorldPos(unsigned int col, unsigned int row) const
 {
 	float worldTileWidth = tileWidth / pixelsPerUnit;
 	float worldTileHeight = tileHeight / pixelsPerUnit;
@@ -150,7 +150,7 @@ Vector2 TileMap::getTileWorldPos(unsigned int col, unsigned int row) const
 	return Vector2(x, y);
 }
 
-std::string TileMap::resolveRelativePath(const std::string& baseFile, const std::string& relativePath) const
+std::string TileMap::ResolveRelativePath(const std::string& baseFile, const std::string& relativePath) const
 {
 	if (baseFile.find_last_of("/\\") != std::string::npos)
 	{
@@ -190,14 +190,14 @@ void TileMap::Draw()
 				if (!currentTile)
 					continue;
 
-				currentTile->setPos(getTileWorldPos(col, row));
+				currentTile->setPos(GetTileWorldPos(col, row));
 				currentTile->Draw();
 			}
 		}
 	}
 }
 
-bool TileMap::importTileMap(const std::string& filePath)
+bool TileMap::ImportTileMap(const std::string& filePath)
 {
 	if (!renderer)
 		return false;
@@ -216,8 +216,8 @@ bool TileMap::importTileMap(const std::string& filePath)
 	if (!mapNode)
 		return false;
 
-	setDimensions(mapNode->UnsignedAttribute("width"), mapNode->UnsignedAttribute("height"));
-	setTileDimensions(mapNode->FloatAttribute("tilewidth"), mapNode->FloatAttribute("tileheight"));
+	SetDimensions(mapNode->UnsignedAttribute("width"), mapNode->UnsignedAttribute("height"));
+	SetTileDimensions(mapNode->FloatAttribute("tilewidth"), mapNode->FloatAttribute("tileheight"));
 	if (width == 0 || height == 0 || tileWidth <= 0.0f || tileHeight <= 0.0f)
 		return false;
 
@@ -242,8 +242,8 @@ bool TileMap::importTileMap(const std::string& filePath)
 		if (image == nullptr || !image->Attribute("source"))
 			return false;
 
-		std::string imagePath = resolveRelativePath(filePath, image->Attribute("source"));
-		setTexture(imagePath.c_str());
+		std::string imagePath = ResolveRelativePath(filePath, image->Attribute("source"));
+		SetTexture(imagePath.c_str());
 		TextureImporter* currentTexture = tilesetTextures.back();
 		if (currentTexture->GetWidth() <= 0 || currentTexture->GetHeight() <= 0)
 		{
@@ -259,7 +259,7 @@ bool TileMap::importTileMap(const std::string& filePath)
 		{
 			for (int j = 0; j < columns; j++)
 			{
-				createTile(id, Vector2(tileX, tileY), currentTexture, true);
+				CreateTile(id, Vector2(tileX, tileY), currentTexture, true);
 				tileX += tileWidth;
 				id++;
 			}
@@ -313,7 +313,7 @@ bool TileMap::importTileMap(const std::string& filePath)
 			return false;
 
 		if (layerCount > 0)
-			addLayer();
+			AddLayer();
 
 		tinyxml2::XMLElement* tileData = data->FirstChildElement("tile");
 		for (unsigned int y = 0; y < height; y++)
@@ -325,7 +325,7 @@ bool TileMap::importTileMap(const std::string& filePath)
 
 				unsigned int gid = tileData->UnsignedAttribute("gid", 0);
 				if (gid != 0)
-					setMapTileId(layerCount, x, y, gid);
+					SetMapTileID(layerCount, x, y, gid);
 
 				tileData = tileData->NextSiblingElement("tile");
 			}
@@ -338,7 +338,7 @@ bool TileMap::importTileMap(const std::string& filePath)
 	return true;
 }
 
-bool TileMap::checkCollision(Entity2D& object)
+bool TileMap::CheckCollision(Entity2D& object)
 {
 	if (width == 0 || height == 0 || tileWidth <= 0.0f || tileHeight <= 0.0f)
 		return false;
@@ -363,10 +363,10 @@ bool TileMap::checkCollision(Entity2D& object)
 
 		for (int col = leftCol; col <= rightCol; col++)
 		{
-			Tile* hazardTile = findHazardTile(static_cast<unsigned int>(col), static_cast<unsigned int>(row));
+			Tile* hazardTile = FindHazardTile(static_cast<unsigned int>(col), static_cast<unsigned int>(row));
 			if (hazardTile != nullptr)
 			{
-				hazardTile->setPos(getTileWorldPos(static_cast<unsigned int>(col), static_cast<unsigned int>(row)));
+				hazardTile->setPos(GetTileWorldPos(static_cast<unsigned int>(col), static_cast<unsigned int>(row)));
 				AABB hazardBox = hazardTile->getAABB();
 				objBox = object.getAABB();
 
@@ -377,12 +377,12 @@ bool TileMap::checkCollision(Entity2D& object)
 					object.setAlpha(0.5f);
 			}
 
-			Tile* solidTile = findSolidTile(static_cast<unsigned int>(col), static_cast<unsigned int>(row));
+			Tile* solidTile = FindSolidTile(static_cast<unsigned int>(col), static_cast<unsigned int>(row));
 
 			if (!solidTile)
 				continue;
 
-			solidTile->setPos(getTileWorldPos(static_cast<unsigned int>(col), static_cast<unsigned int>(row)));
+			solidTile->setPos(GetTileWorldPos(static_cast<unsigned int>(col), static_cast<unsigned int>(row)));
 			AABB tileBox = solidTile->getAABB();
 			objBox = object.getAABB();
 
@@ -395,8 +395,8 @@ bool TileMap::checkCollision(Entity2D& object)
 			int pushX = ((objBox.minX + objBox.maxX) < (tileBox.minX + tileBox.maxX)) ? -1 : 1;
 			int pushY = ((objBox.minY + objBox.maxY) < (tileBox.minY + tileBox.maxY)) ? -1 : 1;
 
-			bool blockedX = findSolidTile(static_cast<unsigned int>(col + pushX), static_cast<unsigned int>(row)) != nullptr;
-			bool blockedY = findSolidTile(static_cast<unsigned int>(col), static_cast<unsigned int>(row - pushY)) != nullptr;
+			bool blockedX = FindSolidTile(static_cast<unsigned int>(col + pushX), static_cast<unsigned int>(row)) != nullptr;
+			bool blockedY = FindSolidTile(static_cast<unsigned int>(col), static_cast<unsigned int>(row - pushY)) != nullptr;
 
 			bool resolveX = (blockedX == blockedY) ? (overlapX < overlapY) : !blockedX;
 
@@ -414,7 +414,7 @@ bool TileMap::checkCollision(Entity2D& object)
 	return collided;
 }
 
-Tile* TileMap::findSolidTile(unsigned int col, unsigned int row)
+Tile* TileMap::FindSolidTile(unsigned int col, unsigned int row)
 {
 	if (col >= width || row >= height)
 		return nullptr;
@@ -429,7 +429,7 @@ Tile* TileMap::findSolidTile(unsigned int col, unsigned int row)
 	return nullptr;
 }
 
-Tile* TileMap::findHazardTile(unsigned int col, unsigned int row)
+Tile* TileMap::FindHazardTile(unsigned int col, unsigned int row)
 {
 	if (col >= width || row >= height)
 		return nullptr;
