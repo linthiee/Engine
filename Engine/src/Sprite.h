@@ -16,6 +16,7 @@ private:
 	unsigned int ibo = 0;
 
 	TextureImporter* importer;
+	bool ownsImporter = false;
 	Animation* animation;
 
 	float pixelsPerUnit;
@@ -24,8 +25,11 @@ private:
 public:
 	Sprite();
 	Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit);
+	Sprite(Renderer* renderer, TextureImporter* sharedTexture, float pixelsPerUnit);
+
 	virtual ~Sprite();
 
+	void Init();
 	void SetAnimation(Animation* animation);
 	void UpdateAnimation(Timer* timer);
 	void SetUVs(Frame& frame);

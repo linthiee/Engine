@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-class BASEGAME_API TileMap
+class BASEGAME_API TileMap : public Entity2D
 {
 public:
 	TileMap();

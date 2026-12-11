@@ -11,6 +11,20 @@ Sprite::Sprite()
 Sprite::Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit) : Entity2D(renderer), pixelsPerUnit(pixelsPerUnit)
 {
 	importer = new TextureImporter(texturePath);
+	ownsImporter = true;
+	Init();
+}
+
+Sprite::Sprite(Renderer* renderer, TextureImporter* sharedTexture, float pixelsPerUnit) : Entity2D(renderer), pixelsPerUnit(pixelsPerUnit)
+{
+	importer = sharedTexture;
+	ownsImporter = false;
+	Init();
+}
+
+
+void Sprite::Init()
+{
 	animation = nullptr;
 
 	if (importer->GetWidth() > 0 && importer->GetHeight() > 0)

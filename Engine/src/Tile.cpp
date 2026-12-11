@@ -1,16 +1,23 @@
 #include "Tile.h"
 
-Tile::Tile() 
+Tile::Tile() : Sprite()
 {
 	id = 0;
-	walkable = false;
+	walkable = true;
+}
+
+Tile::Tile(Renderer* renderer, TextureImporter* sharedTexture, float pixelsPerUnit, unsigned int id, bool walkable)
+	: Sprite(renderer, sharedTexture, pixelsPerUnit)
+{
+	this->id = id;
+	this->walkable = walkable;
 }
 
 Tile::~Tile()
 {
 }
 
-bool Tile::isWalkable()
+bool Tile::isWalkable() const
 {
 	return walkable;
 }
@@ -20,7 +27,7 @@ void Tile::walkability(bool bWalkable)
 	walkable = bWalkable;
 }
 
-unsigned int Tile::getId()
+unsigned int Tile::getId() const
 {
 	return id;
 }

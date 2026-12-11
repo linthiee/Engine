@@ -1,17 +1,19 @@
 #pragma once
 
 #include "Export.h"
+#include "Sprite.h"
 
-class BASEGAME_API Tile
+class BASEGAME_API Tile : public Sprite
 {
 public:
 	Tile();
-	~Tile();
+	Tile(Renderer* renderer, TextureImporter* sharedTexture, float pixelsPerUnit, unsigned int id, bool walkable = true);
+	virtual ~Tile();
 
-	bool isWalkable();
+	bool isWalkable() const;
 	void walkability(bool bWalkable);
 
-	unsigned int getId();
+	unsigned int getId() const;
 	void setId(unsigned int id);
 
 private:
