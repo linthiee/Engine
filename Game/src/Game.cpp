@@ -5,32 +5,26 @@
 
 void Game::Init()
 {
+	texture = new TextureImporter("res/Textures/NES - Battle City JPN - General Sprites.png");
+
 	Material* shader = new Material("res/Shaders/MagentaTransparency.vertex", "res/Shaders/MagentaTransparency.fragment");
-	Material* texShader = new Material("res/Textures/TextureShader.vertex", "res/Textures/TextureShader.fragment");
+	texShader = new Material("res/Textures/TextureShader.vertex", "res/Textures/TextureShader.fragment");
 
-	samus = new Sprite(render, "res/Textures/Samus.png", 64.0f);
-	chozoStatue = new Sprite(render, "res/Textures/ChozoStatue.png", 64.0f);
+	player = new Sprite(render, texture, 16.0f);
+	enemy = new Sprite(render, texture, 16.0f);
 	tileMap = new TileMap(render, 16.0f);
-	magentaFilter = new Square(render);
 
-	tileMap->ImportTileMap("res/Maps/SproutsLand.tmx");
+	tileMap->ImportTileMap("res/Maps/BattleCity.tmx");
 
-	samus->setMaterial(texShader);
-	chozoStatue->setMaterial(texShader);
-
+	player->setMaterial(texShader);
+	enemy->setMaterial(texShader);
 	tileMap->setMaterial(texShader);
 
-	samus->setMaterial(texShader);
+	player->setCollider(Vector2(0.85f, 0.8f), Vector2(-0.08f, -0.1f));
+	enemy->setCollider(Vector2(0.7f, 0.8f), Vector2(-0.05f, -0.1f));
 
-	magentaFilter->setColor(Colors::Magenta);
-	magentaFilter->setMaterial(shader);
-	magentaFilter->setAlpha(0.5f);
-
-	chozoStatue->setPos({ 2.0f, 0.0f });
-
-	samus->setCollider(Vector2(0.4f, 0.7f), Vector2(0.0f, -0.2f));
-	chozoStatue->setCollider(Vector2(1.8f, 1.5f), Vector2(0.0f, 0.0f));
-
+	player->setSpawnPos({ -5.0f, 2.0f });
+	enemy->setSpawnPos({ 3.0f, -2.0f });
 
 	InitAnimations();
 }
@@ -38,230 +32,291 @@ void Game::Init()
 void Game::Update()
 {
 	HandlePlayerInput();
-	HandleSquareInput();
-
 	UpdateEntities();
-
 	DrawEntities();
 }
 
 void Game::Deinit()
 {
-	delete magentaFilter;
+	delete player;
 	delete tileMap;
 
-	delete samus;
-	delete chozoStatue;
-
 	delete idle;
-	delete runningLeft;
-	delete runningRight;
+	delete up;
+	delete down;
+	delete left;
+	delete right;
 
-	delete chozoStatueNormal;
-	delete chozoStatueCollided;
+	for (int i = 0; i < bullets.size(); i++)
+	{
+		delete bullets[i]->sprite;
+		delete bullets[i];
+	}
+	bullets.clear();
 
-	magentaFilter = nullptr;
+	player = nullptr;
 	tileMap = nullptr;
 
-	samus = nullptr;
-	chozoStatue = nullptr;
-
 	idle = nullptr;
-	runningLeft = nullptr;
-	runningRight = nullptr;
+	up = nullptr;
+	down = nullptr;
+	left = nullptr;
+	right = nullptr;
 
-	chozoStatueNormal = nullptr;
-	chozoStatueCollided = nullptr;
+	for (int i = 0; i < bullets.size(); i++)
+	{
+		bullets[i]->sprite = nullptr;
+		bullets[i] = nullptr;
+	}
+	bullets.clear();
+}
 
+void Game::SpawnBullet(Material* texShader)
+{
+	Bullet* bullet = new Bullet();
+	bullet->sprite = new Sprite(render, texture, 32.0f);
+
+	bullet->sprite->setMaterial(texShader);
+	bullet->sprite->setCollider(Vector2(0.3f, 0.3f), Vector2(-0.05f, -0.1f));
+
+	bullet->bulletDirection = aimDirection;
+	bullet->bulletSpeed = 0.08f;
+
+	Vector2 playerPos = player->getPos();
+	float spawnOffset = 0.35f;
+	Vector2 spawnPos(playerPos.x + bullet->bulletDirection.x * spawnOffset, playerPos.y + bullet->bulletDirection.y * spawnOffset);
+
+	bullet->sprite->setPos(spawnPos);
+
+	InitAnimations(bullet);
+
+	if (bullet->bulletDirection.y > 0.0f)
+		bullet->sprite->SetAnimation(bullet->bulletUp);
+	else if (bullet->bulletDirection.y < 0.0f)
+		bullet->sprite->SetAnimation(bullet->bulletDown);
+	else if (bullet->bulletDirection.x > 0.0f)
+		bullet->sprite->SetAnimation(bullet->bulletRight);
+	else if (bullet->bulletDirection.x < 0.0f)
+		bullet->sprite->SetAnimation(bullet->bulletLeft);
+
+	bullets.push_back(bullet);
+}
+
+void Game::UpdateBullets()
+{
+	for (int i = 0; i < bullets.size(); i++)
+	{
+		Bullet* bullet = bullets[i];
+		Vector2 pos = bullet->sprite->getPos();
+
+		pos.x += bullet->bulletDirection.x * bullet->bulletSpeed;
+		pos.y += bullet->bulletDirection.y * bullet->bulletSpeed;
+
+		bullet->sprite->setPos(pos);
+
+		bool hitWall = tileMap->CheckCollision(*bullet->sprite);
+		bool outOfBounds = HasCollidedWithGameBounds(bullet->sprite);
+		bool hitEnemy = !enemyDead && collisionManager->CheckAABB(bullet->sprite, enemy);
+
+		if (hitWall || outOfBounds || hitEnemy)
+		{
+			if (hitEnemy)
+			{
+				if (!enemyWasHit)
+				{
+					enemyHit = true;
+					enemyWasHit = true;
+				}
+				else
+					enemyDead = true;
+			}
+
+			std::cout << "me fui";
+
+			delete bullet->sprite;
+			delete bullet;
+			bullets.erase(bullets.begin() + i);
+		}
+	}
 }
 
 void Game::InitAnimations()
 {
-	float samusTexW = samus->GetTextureWidth();
-	float samusTexH = samus->GetTextureHeight();
+	float playerTexW = player->GetTextureWidth();
+	float playerTexH = player->GetTextureHeight();
 
-	float chozoTexW = chozoStatue->GetTextureWidth();
-	float chozoTexH = chozoStatue->GetTextureHeight();
+	float frameWidth = 16.0f;
+	float frameHeight = 15.0f;
 
 	float duration = 0.8f;
 
-#pragma region Idle
-
 	idle = new Animation();
-	idle->AddFrame({ 24.0f, 6.0f }, { 36.0f, 63.0f }, samusTexW, samusTexH, duration);
-	idle->AddFrame({ 91.0f, 6.0f }, { 35.0f, 63.0f }, samusTexW, samusTexH, duration);
-	idle->AddFrame({ 155.0f, 6.0f }, { 35.0f, 63.0f }, samusTexW, samusTexH, duration);
-	idle->AddFrame({ 219.0f, 6.0f }, { 35.0f, 63.0f }, samusTexW, samusTexH, duration);
-	idle->AddFrame({ 284.0f, 6.0f }, { 35.0f, 63.0f }, samusTexW, samusTexH, duration);
+	idle->AddFrame({ 0.0f, 0.0f }, { frameWidth, frameHeight }, playerTexW, playerTexH, duration);
 
-#pragma endregion
-#pragma region RunningLeft
-	runningLeft = new Animation();
-	runningLeft->AddFrame({ 23.0f, 178.0f }, { 36.0f, 69.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 97.0f, 177.0f }, { 46.0f, 60.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 178.0f, 176.0f }, { 49.0f, 60.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 260.0f, 176.0f }, { 55.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 260.0f, 176.0f }, { 55.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 344.0f, 177.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 433.0f, 178.0f }, { 30.0f, 58.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 508.0f, 177.0f }, { 44.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 585.0f, 176.0f }, { 51.0f, 60.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 668.0f, 177.0f }, { 54.0f, 57.0f }, samusTexW, samusTexH, duration);
-	runningLeft->AddFrame({ 751.0f, 178.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
-#pragma endregion
-#pragma region RunningRight
+	up = new Animation();
+	up->AddFrames({ 0.0f, 0.0f }, { frameWidth, frameHeight }, playerTexW, playerTexH, duration, 2);
 
-	runningRight = new Animation();
-	runningRight->AddFrame({ 24.0f, 254.0f }, { 39.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 104.0f, 254.0f }, { 47.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 181.0f, 253.0f }, { 55.0f, 60.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 258.0f, 253.0f }, { 56.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 340.0f, 253.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 436.0f, 254.0f }, { 32.0f, 58.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 511.0f, 254.0f }, { 45.0f, 58.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 589.0f, 253.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 667.0f, 253.0f }, { 54.0f, 58.0f }, samusTexW, samusTexH, duration);
-	runningRight->AddFrame({ 749.0f, 254.0f }, { 52.0f, 59.0f }, samusTexW, samusTexH, duration);
+	down = new Animation();
+	down->AddFrames({ 64.0f, 0.0f }, { frameWidth, frameHeight }, playerTexW, playerTexH, duration, 2);
 
-#pragma endregion
+	left = new Animation();
+	left->AddFrames({ 33.0f, 0.0f }, { frameWidth, frameHeight }, playerTexW, playerTexH, duration, 2);
 
-	chozoStatueNormal = new Animation();
-	chozoStatueNormal->AddFrame({ 2.0f, 4.0f }, { 114.0f, 108.0f }, chozoTexW, chozoTexH, duration);
+	right = new Animation();
+	right->AddFrames({ 96.0f, 0.0f }, { frameWidth, frameHeight }, playerTexW, playerTexH, duration, 2);
 
-	chozoStatueCollided = new Animation();
-	chozoStatueCollided->AddFrame({ 123.0f, 4.0f }, { 125.0f, 108.0f }, chozoTexW, chozoTexH, duration);
+	healthy = new Animation();
+	healthy->AddFrame({ 128.0f, 0.0f }, { frameWidth, frameHeight }, playerTexW, playerTexH, duration);
 
-	samus->SetAnimation(idle);
-	chozoStatue->SetAnimation(chozoStatueNormal);
+	dying = new Animation();
+	dying->AddFrame({ 128.0f, 0.0f }, { frameWidth, frameHeight }, playerTexW, playerTexH, 0.5);
+	dying->AddFrame({ 129.0f, 130.0f }, { 13.0f, 13.0f }, playerTexW, playerTexH, 0.5);
+
+	player->SetAnimation(idle);
+	enemy->SetAnimation(healthy);
+}
+
+void Game::InitAnimations(Bullet* bullet)
+{
+	float textureWidth = bullet->sprite->GetTextureWidth();
+	float textureHeight = bullet->sprite->GetTextureHeight();
+
+	float duration = 0.8f;
+
+	bullet->bulletUp = new Animation();
+	bullet->bulletUp->AddFrame({ 323.0f, 102.0f }, { 3, 4 }, textureWidth, textureHeight, duration);
+
+	bullet->bulletRight = new Animation();
+	bullet->bulletRight->AddFrame({ 346.0f, 102.0f }, { 4, 4 }, textureWidth, textureHeight, duration);
+
+	bullet->bulletDown = new Animation();
+	bullet->bulletDown->AddFrame({ 339.0f, 102.0f }, { 3, 4 }, textureWidth, textureHeight, duration);
+
+	bullet->bulletLeft = new Animation();
+	bullet->bulletLeft->AddFrame({ 330.0f, 102.0f }, { 4, 4 }, textureWidth, textureHeight, duration);
+
+	bullet->sprite->SetAnimation(bullet->bulletUp);
 }
 
 void Game::HandlePlayerInput()
 {
 	bool isCollidingThisFrame = false;
 
+	direction = { 0.0f, 0.0f };
 	float speed = 0.03f;
-	Vector2 direction(0.0f, 0.0f);
 
 	if (input->isKeyPressed(KEY_W))
 	{
 		direction.y += 1.0f;
-		samus->SetAnimation(runningRight);
+
+		player->SetAnimation(up);
 	}
 	if (input->isKeyPressed(KEY_S))
 	{
 		direction.y -= 1.0f;
-		samus->SetAnimation(runningLeft);
+
+		player->SetAnimation(down);
 	}
 
 	if (input->isKeyPressed(KEY_D))
 	{
 		direction.x += 1.0f;
-		samus->SetAnimation(runningRight);
+
+		player->SetAnimation(right);
 	}
 	if (input->isKeyPressed(KEY_A))
 	{
 		direction.x -= 1.0f;
-		samus->SetAnimation(runningLeft);
-	}
 
-	if (input->isKeyPressed(KEY_B))
-	{
-		collisionCount = 0;
-		wasColliding = false;
-		chozoStatue->SetAnimation(chozoStatueNormal);
+		player->SetAnimation(left);
 	}
 
 	if (direction.x != 0.0f || direction.y != 0.0f)
 	{
 		direction = Normalize(direction);
-		Vector2 pos = samus->getPos();
+		aimDirection = direction;
 
+		Vector2 pos = player->getPos();
 		float prevX = pos.x;
 		pos.x += direction.x * speed;
-		samus->setPos(pos);
-		if (collisionManager->CheckAABB(samus, chozoStatue))
+		player->setPos(pos);
+		if (enemy)
 		{
-			pos.x = prevX;
-
-			isCollidingThisFrame = true;
+			if (collisionManager->CheckAABB(player, enemy))
+			{
+				pos.x = prevX;
+			}
 		}
 
 		float prevY = pos.y;
 		pos.y += direction.y * speed;
-		samus->setPos(pos);
-		if (collisionManager->CheckAABB(samus, chozoStatue))
+		player->setPos(pos);
+		if (enemy)
 		{
-			pos.y = prevY;
-
-			isCollidingThisFrame = true;
+			if (collisionManager->CheckAABB(player, enemy))
+			{
+				pos.y = prevY;
+			}
 		}
 
-		samus->setPos(pos);
-		tileMap->CheckCollision(*samus);
-		CheckGameBounds(samus);
+		player->setPos(pos);
+		tileMap->CheckCollision(*player);
+		CheckGameBounds(player);
 	}
 	else
-		samus->SetAnimation(idle);
-
-	if (isCollidingThisFrame && !wasColliding)
 	{
-		collisionCount++;
-		if (collisionCount >= collisionMax)
-			chozoStatue->SetAnimation(chozoStatueCollided);
+		player->SetAnimation(idle);
 	}
 
-	wasColliding = isCollidingThisFrame;
-}
-
-void Game::HandleSquareInput()
-{
-	float speed = 0.03f;
-	Vector2 direction(0.0f, 0.0f);
-
-	if (input->isKeyPressed(KEY_UP))
+	bool isShootPressed = input->isMouseButtonPressed(MOUSE_BUTTON_LEFT);
+	if (isShootPressed && !wasShootPressed)
 	{
-		direction.y += 1.0f;
+		SpawnBullet(texShader);
 	}
-	if (input->isKeyPressed(KEY_DOWN))
-	{
-		direction.y -= 1.0f;
-	}
-	if (input->isKeyPressed(KEY_LEFT))
-	{
-		direction.x -= 1.0f;
-	}
-	if (input->isKeyPressed(KEY_RIGHT))
-	{
-		direction.x += 1.0f;
-	}
+	wasShootPressed = isShootPressed;
 
-	if (direction.x != 0.0f || direction.y != 0.0f)
+	if (enemy)
 	{
-		direction = Normalize(direction);
-		Vector2 pos = magentaFilter->getPos();
-
-		pos.x += direction.x * speed;
-		pos.y += direction.y * speed;
-		magentaFilter->setPos(pos);
-
-		CheckGameBounds(magentaFilter);
+		if (enemyHit)
+			enemy->SetAnimation(dying);
+		if (enemyDead)
+		{
+			delete enemy;
+			enemy = nullptr;
+		}
 	}
 }
 
 void Game::UpdateEntities()
 {
-	samus->UpdateAnimation(timer);
-	chozoStatue->UpdateAnimation(timer);
+	player->UpdateAnimation(timer);
+
+	if (enemy)
+		enemy->UpdateAnimation(timer);
+	for (int i = 0; i < bullets.size(); i++)
+	{
+		bullets[i]->sprite->UpdateAnimation(timer);
+	}
+
+	UpdateBullets();
 }
 
 void Game::DrawEntities()
 {
-	tileMap->Draw();
+	tileMap->DrawLayer(0);
+	tileMap->DrawLayer(1);
+	tileMap->DrawLayer(3);
 
-	samus->Draw();
-	chozoStatue->Draw();
+	player->Draw();
+	if (enemy)
+		enemy->Draw();
+	for (int i = 0; i < bullets.size(); i++)
+	{
+		bullets[i]->sprite->Draw();
+	}
 
-	magentaFilter->Draw();
+	tileMap->DrawLayer(2);
+
 }
 
 void Game::CheckGameBounds(Entity2D* entity)
@@ -287,23 +342,35 @@ void Game::CheckGameBounds(Entity2D* entity)
 	entity->setPos(pos);
 }
 
+bool Game::HasCollidedWithGameBounds(Sprite* sprite)
+{
+	Vector2 topLeft = render->ScreenToWorld(Vector2(0.0f, 0.0f));
+	Vector2 bottomRight = render->ScreenToWorld(Vector2(static_cast<float>(render->GetWidth()), static_cast<float>(render->GetHeight())));
+
+	AABB box = sprite->getAABB();
+	Vector2 pos = sprite->getPos();
+	if ((box.minX < topLeft.x) || (box.maxX > bottomRight.x)
+		|| (box.minY < bottomRight.y) || (box.maxY > topLeft.y))
+		return true;
+
+	return false;
+}
+
 Game::Game()
 {
-	collisionCount = 0;
-	wasColliding = false;
-
-	magentaFilter = nullptr;
-	tileMap = nullptr;
-
-	samus = nullptr;
-	chozoStatue = nullptr;
+	player = nullptr;
+	for (int i = 0; i < bullets.size(); i++)
+	{
+		bullets[i]->sprite = nullptr;
+		bullets[i] = nullptr;
+	}
+	bullets.clear();
 
 	idle = nullptr;
-	runningLeft = nullptr;
-	runningRight = nullptr;
-
-	chozoStatueNormal = nullptr;
-	chozoStatueCollided = nullptr;
+	up = nullptr;
+	down = nullptr;
+	left = nullptr;
+	right = nullptr;
 }
 
 Game::~Game() {}

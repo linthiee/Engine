@@ -163,7 +163,18 @@ std::string TileMap::ResolveRelativePath(const std::string& baseFile, const std:
 
 void TileMap::Draw()
 {
+	for (int layer = 0; layer < tileMapGrid.size(); layer++)
+	{
+		DrawLayer(layer);
+	}
+}
+
+void TileMap::DrawLayer(int layer)
+{
 	if (!material || !renderer)
+		return;
+
+	if (layer < 0)
 		return;
 
 	for (int i = 0; i < tiles.size(); i++)
@@ -176,23 +187,20 @@ void TileMap::Draw()
 		}
 	}
 
-	for (int layer = 0; layer < tileMapGrid.size(); layer++)
+	for (unsigned int row = 0; row < height; row++)
 	{
-		for (unsigned int row = 0; row < height; row++)
+		for (unsigned int col = 0; col < width; col++)
 		{
-			for (unsigned int col = 0; col < width; col++)
-			{
-				unsigned int id = tileMapGrid[layer][row][col];
-				if (id == 0)
-					continue;
+			unsigned int id = tileMapGrid[layer][row][col];
+			if (id == 0)
+				continue;
 
-				Tile* currentTile = tile(id);
-				if (!currentTile)
-					continue;
+			Tile* currentTile = tile(id);
+			if (!currentTile)
+				continue;
 
-				currentTile->setPos(GetTileWorldPos(col, row));
-				currentTile->Draw();
-			}
+			currentTile->setPos(GetTileWorldPos(col, row));
+			currentTile->Draw();
 		}
 	}
 }
@@ -359,8 +367,6 @@ bool TileMap::CheckCollision(Entity2D& object)
 
 	for (int row = topRow; row <= bottomRow; row++)
 	{
-		object.setAlpha(1.0f);
-
 		for (int col = leftCol; col <= rightCol; col++)
 		{
 			Tile* hazardTile = FindHazardTile(static_cast<unsigned int>(col), static_cast<unsigned int>(row));
@@ -374,7 +380,7 @@ bool TileMap::CheckCollision(Entity2D& object)
 				float hazardOverlapY = std::min(objBox.maxY, hazardBox.maxY) - std::max(objBox.minY, hazardBox.minY);
 
 				if (hazardOverlapX > 0.0f && hazardOverlapY > 0.0f)
-					object.setAlpha(0.5f);
+					object.setPos(object.getSpawnPos());
 			}
 
 			Tile* solidTile = FindSolidTile(static_cast<unsigned int>(col), static_cast<unsigned int>(row));
@@ -451,7 +457,7 @@ void TileMap::Destroy()
 	tiles.clear();
 
 	tileMapGrid.clear();
-	
+
 	for (int i = 0; i < tilesetTextures.size(); i++)
 		delete tilesetTextures[i];
 	tilesetTextures.clear();

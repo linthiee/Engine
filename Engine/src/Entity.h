@@ -14,6 +14,8 @@ protected:
 	Renderer* renderer;
 
 	Vector2 pos;
+	Vector2 spawnPoint;
+
 	Vector3 rot;
 	Vector2 scale;
 
@@ -27,7 +29,9 @@ public:
 	virtual ~Entity();
 
 	Vector2 getPos();
+	Vector2 getSpawnPos();
 	void setPos(Vector2 pos);
+	void setSpawnPos(Vector2 pos);
 
 	Vector3 getRot();
 	void setRot(Vector3 rot);

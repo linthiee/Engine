@@ -41,9 +41,22 @@ Vector2 Entity::getPos()
 	return pos;
 }
 
+Vector2 Entity::getSpawnPos()
+{
+	return spawnPoint;
+}
+
 void Entity::setPos(Vector2 pos)
 {
 	this->pos = pos;
+	isDirty = true;
+}
+
+void Entity::setSpawnPos(Vector2 pos)
+{
+	this->pos = pos;
+
+	spawnPoint = pos;
 	isDirty = true;
 }
 

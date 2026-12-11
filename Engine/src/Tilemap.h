@@ -34,6 +34,7 @@ public:
 	unsigned int GetLayerCount() const { return static_cast<unsigned int>(tileMapGrid.size()); }
 
 	void Draw();
+	void DrawLayer(int layer);
 	bool ImportTileMap(const std::string& filePath);
 	bool CheckCollision(Entity2D& object);
 

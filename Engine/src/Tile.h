@@ -15,6 +15,7 @@ public:
 	void setHazard(bool bHazard);
 
 	bool isHazard() const;
+	bool isBreakable() const;
 
 	unsigned int getId() const;
 	void setId(unsigned int id);
