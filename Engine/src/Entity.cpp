@@ -2,6 +2,12 @@
 
 Entity::Entity()
 {
+	this->renderer = nullptr;
+	this->pos = { 0.0f, 0.0f };
+	this->rot = { 0.0f, 0.0f, 0.0f };
+	this->scale = { 1.0f, 1.0f };
+	this->trs = glm::identity<glm::mat4>();
+	this->isDirty = true;
 }
 
 Entity::Entity(Renderer* renderer)

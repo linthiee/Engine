@@ -2,6 +2,10 @@
 
 Sprite::Sprite()
 {
+	importer = nullptr;
+	animation = nullptr;
+	pixelsPerUnit = 32.0f;
+	isFlippedX = false;
 }
 
 Sprite::Sprite(Renderer* renderer, const char* texturePath, float pixelsPerUnit) : Entity2D(renderer), pixelsPerUnit(pixelsPerUnit)

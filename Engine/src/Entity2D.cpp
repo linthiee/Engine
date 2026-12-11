@@ -2,6 +2,8 @@
 
 Entity2D::Entity2D()
 {
+	material = nullptr;
+	hasDefaultCollider = false;
 }
 
 Entity2D::Entity2D(Renderer* renderer) : Entity(renderer)
